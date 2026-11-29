@@ -1,7 +1,7 @@
 // Prueba de storage.js sin navegador:  node test_storage.js
 const store = {};
 global.localStorage = { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => delete store[k] };
-const { Sync, TeamAdapter, StorageAdapter, STORAGE_KEY, TEAM_CACHE_KEY, DemoTransport } = require("./js/storage.js");
+const { Sync, TeamAdapter, StorageAdapter, STORAGE_KEY, TEAM_CACHE_KEY, DemoTransport } = require("../js/storage.js");
 const assert = require("node:assert/strict");
 (async () => {
   const seen = []; Sync.on((s) => seen.push(s.status));

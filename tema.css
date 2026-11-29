@@ -1,0 +1,48 @@
+/* ═══ BAZARIX — tema.css · cargar después de vistas.css ═══
+   (1) color del texto sobre el color principal (calculado por tema.js), (2) densidad, (3) botón de Configuración, (4) pantalla de Configuración. */
+
+/* (1) Con el tema original --on-accent no existe y todo queda en blanco, como siempre. */
+html body :is(.btn-primary, .nav-item.active, .filter-chip.active, .filter-chip:hover, .canvas-mode-btn.active, .segmented button.active,
+  .side-tab.active, .btn-table-edit:hover, .emoji-picker-close:hover, .exp-wizard-step.is-current > span, .exp-wizard-step.is-complete > span) { color: var(--on-accent, #fff); }
+
+/* (2) Densidad compacta: se reducen los espacios de toda la app */
+html[data-densidad="compacta"] { --space-3: .6rem; --space-4: .8rem; --space-5: 1rem; --space-6: 1.2rem; --space-8: 1.6rem; }
+html[data-densidad="compacta"] .stat-card { padding: var(--space-4); }
+html[data-densidad="compacta"] .payments-table td, html[data-densidad="compacta"] .payments-table th { padding-top: var(--space-2); padding-bottom: var(--space-2); }
+
+/* (3) Engrane de Configuración junto a Catálogos */
+.nav-icon { flex: 0 0 auto; width: auto; }
+.nav-icon-label { display: none; }
+@media (max-width: 1200px) { .nav-icon-label { display: inline; } }
+
+/* (4) Pantalla de Configuración */
+.cfg-tabs { display: flex; gap: var(--space-2); margin-bottom: var(--space-5); border-bottom: 1px solid var(--color-border); overflow-x: auto; }
+.cfg-tab { padding: var(--space-3) var(--space-4); background: none; color: var(--color-text-muted); font-size: var(--fs-base); font-weight: 700; white-space: nowrap; border-bottom: 3px solid transparent; }
+.cfg-tab:hover { color: var(--color-accent); }
+.cfg-tab.active { color: var(--color-accent); border-bottom-color: var(--color-accent); }
+.cfg-tab:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px; }
+.cfg-card { margin-bottom: var(--space-5); }
+.cfg-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-5); align-items: start; }
+@media (max-width: 900px) { .cfg-two { grid-template-columns: minmax(0, 1fr); } }
+
+.cfg-presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); gap: var(--space-3); }
+.cfg-preset { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); padding: var(--space-3) var(--space-4); text-align: left;
+  background: var(--color-surface-alt); color: var(--color-text); border: 1.5px solid var(--color-border); border-radius: var(--radius-md); transition: border-color var(--transition), transform var(--transition); }
+.cfg-preset:hover { border-color: var(--color-accent); transform: translateY(-1px); }
+.cfg-preset.is-active { border-color: var(--color-accent); box-shadow: 0 0 0 1px var(--color-accent); }
+.cfg-preset:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.cfg-dots { display: flex; gap: 6px; }
+.cfg-dots i { width: 1.6rem; height: 1.6rem; border-radius: 50%; box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-text) 25%, transparent); }
+
+.cfg-colors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
+@media (max-width: 600px) { .cfg-colors { grid-template-columns: minmax(0, 1fr); } }
+.cfg-color { display: flex; flex-direction: column; gap: 4px; cursor: pointer; }
+.cfg-color-name { font-size: var(--fs-xs); font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--color-text-muted); }
+.cfg-color-desc { font-size: var(--fs-sm); font-weight: 700; color: var(--color-accent); min-height: 2.6em; }
+.cfg-color input[type="color"] { width: 100%; height: 2.6rem; padding: 3px; border: 1.5px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface-alt); cursor: pointer; }
+.cfg-preview { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-4); }
+
+.cfg-tonos { display: grid; grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); gap: var(--space-2); }
+.cfg-tono { min-height: 3.4rem; padding: var(--space-2) var(--space-2); display: flex; align-items: flex-end; font-size: var(--fs-xs); font-weight: 700; line-height: 1.2;
+  border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+.cfg-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }

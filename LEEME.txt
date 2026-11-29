@@ -1,13 +1,15 @@
-BAZARIX local - paquete: colores originales + vistas Compacta y Lista (va ENCIMA de los anteriores)
+BAZARIX local - paquete: CONFIGURACION y PALETAS DE COLOR (va ENCIMA de los anteriores)
 
-NUEVOS:    vistas.css, presets/botones_suaves.css, test_vistas.js
-CAMBIADOS: index.html, sw.js, js/expositores.js, js/state.js, js/init.js, js/iconos_data.js, tools/generar_iconos.js,
-           test_publicacion.js, docs/CHECKLIST_PUBLICACION.md
-BORRAR:    botones.css  (de la raiz del proyecto; ya no se usa)
+NUEVOS:    js/tema.js, js/config.js, tema.css, test_tema.js, tools/prueba_arranque.js
+CAMBIADOS: index.html, js/ui.js, js/bazaars.js, sw.js, test_publicacion.js, docs/CHECKLIST_PUBLICACION.md
 
-1) Colores y tamanos ORIGINALES: index.html ya no carga botones.css. El estilo suave quedo guardado como un PRESET
-   (presets/botones_suaves.css) por si lo quieres para la personalizacion del proximo sprint; no esta cargado.
-2) Expositores ahora tiene 4 vistas: Tarjetas (la de siempre), Compacta, Lista y Tabla. La elegida se recuerda.
-   En Compacta y Lista, "Ver mas" abre la tarjeta completa con todas sus acciones y el lapiz abre el editor.
+Que trae:
+ - Engrane junto a Catalogos -> pantalla Configuracion con pestanas: Apariencia, Interfaz, Datos y equipo.
+ - Apariencia: modo claro/oscuro/automatico, 11 paletas (incluye las 6 de referencia), 3 colores base (Fondo, Principal,
+   Resaltado) y vista de las tonalidades calculadas. "Original" deja la app EXACTAMENTE como estaba.
+ - Interfaz: vista de Expositores, tamano del texto y densidad.  Datos y equipo: almacenamiento, respaldo y privacidad.
+ - Las preferencias de aspecto se guardan en cada dispositivo (no se suben al equipo).
+ - Si ya habias elegido un color en el engrane rapido, se conserva (se migra solo).
 
-Probar: node test_vistas.js y las 8 suites de siempre.
+Probar: node test_tema.js  y las 9 suites de siempre.
+Opcional: npm install --no-save jsdom  y  node tools/prueba_arranque.js   (arranca la app completa y recorre Configuracion).

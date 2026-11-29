@@ -40,7 +40,8 @@ function switchTab(tabId) {
     compras:      "Lista de Compras",
     comparar:     "Comparar Bazares",
     alertas:      "Alertas",
-    admin:        "Administración"
+    admin:        "Administración",
+    config:       "Configuración"
   };
   const titleEl = document.getElementById("page-title");
   if (titleEl) titleEl.textContent = titles[tabId] || tabId;
@@ -64,6 +65,7 @@ function switchTab(tabId) {
   if (tabId === "compras")      renderCompras();
   if (tabId === "staff")        renderResponsables();
   if (tabId === "admin")        renderAdmin();
+  if (tabId === "config")       renderConfig();
   syncTopNav();
 }
 
@@ -252,7 +254,7 @@ const THEME_MODE_KEY = "BAZARIX_THEME_MODE";
 
 /** Color de acento vigente (lo usan el plano y las gráficas, que dibujan en canvas). */
 function getAccentColor() {
-  return getComputedStyle(document.documentElement).getPropertyValue("--color-accent").trim() || "#0d9488";
+  return getComputedStyle(document.body).getPropertyValue("--color-accent").trim() || "#0d9488";   // el body: ahí cambia el acento al pasar a modo oscuro
 }
 
 function _refreshThemeDependents() {
@@ -263,17 +265,14 @@ function _refreshThemeDependents() {
 function setThemeColor(hex) {
   const color = THEME_COLORS.find((item) => item.hex.toLowerCase() === String(hex).toLowerCase());
   if (!color) return;
-  const root = document.documentElement.style;
-  root.setProperty("--color-accent", color.hex);
-  root.setProperty("--accent-rgb", [1, 3, 5].map((i) => parseInt(color.hex.slice(i, i + 2), 16)).join(","));
-  try { localStorage.setItem(THEME_ACCENT_KEY, color.hex); } catch {}
+  if (typeof TEMA !== "undefined") TEMA.cambiar({ principal: color.hex });   // tema.js calcula el resto y lo guarda
   _refreshThemeDependents();
   renderSettingsMenu();
 }
 
 function setThemeMode(mode) {
-  document.body.classList.toggle("dark", mode !== "light");
-  try { localStorage.setItem(THEME_MODE_KEY, mode === "light" ? "light" : "dark"); } catch {}
+  if (typeof TEMA !== "undefined") TEMA.setModo(mode);
+  else document.body.classList.toggle("dark", mode !== "light");
   _refreshThemeDependents();
   renderSettingsMenu();
 }
@@ -297,7 +296,7 @@ function renderSettingsMenu() {
   const menu = document.getElementById("settings-menu");
   if (!menu) return;
   const dark = document.body.classList.contains("dark");
-  const accent = getAccentColor().toLowerCase();
+  const accent = (typeof TEMA !== "undefined" ? TEMA.actual.principal : getAccentColor()).toLowerCase();
   const bz = getActiveBazaar();
   const swatches = (selected, handler) => THEME_COLORS.map((c) =>
     `<button type="button" class="color-swatch ${selected === c.hex ? "is-selected" : ""}" style="background:${c.hex}"
@@ -312,6 +311,7 @@ function renderSettingsMenu() {
       </div>
       <div class="settings-label">Color de la interfaz</div>
       <div class="color-palette">${swatches(accent, "setThemeColor")}</div>
+      <div class="settings-actions"><button type="button" class="btn-secondary btn-sm" onclick="switchTab('config');toggleSettingsMenu()">🎨 Paletas y más…</button></div>
     </div>
     <div class="settings-section">
       <div class="settings-label">Almacenamiento</div>

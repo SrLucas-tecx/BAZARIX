@@ -1,0 +1,170 @@
+/**
+ * BAZARIX — config.js
+ * Pantalla «Configuración» (engrane junto a Catálogos). Pestañas:
+ *   Apariencia · modo claro/oscuro/automático, paletas, colores base y tonalidades (usa tema.js)
+ *   Interfaz   · vista de Expositores, tamaño de texto y densidad
+ *   Datos y equipo · almacenamiento Local/Equipo, respaldo y privacidad (atajos a lo que ya existe)
+ * Las preferencias de aspecto se guardan en ESTE dispositivo (no se suben al equipo).
+ * Dependencias: tema.js, utils.js, ui.js (switchTab, _refreshThemeDependents, renderSettingsMenu), expositores.js (setExpositorView)
+ */
+const _cfg = { tab: "apariencia" };
+const CFG_TABS = [{ id: "apariencia", label: "Apariencia" }, { id: "interfaz", label: "Interfaz" }, { id: "datos", label: "Datos y equipo" }];
+const _cfgBody = () => document.getElementById("config-body");
+
+function renderConfig() {
+  const box = _cfgBody();
+  if (!box) return;
+  const tab = CFG_TABS.some((t) => t.id === _cfg.tab) ? _cfg.tab : "apariencia";
+  _cfg.tab = tab;
+  box.innerHTML = `<div class="cfg-tabs" role="tablist" aria-label="Configuración">${CFG_TABS.map((t) =>
+    `<button type="button" role="tab" class="cfg-tab ${t.id === tab ? "active" : ""}" aria-selected="${t.id === tab}" onclick="cfgSetTab('${t.id}')">${t.label}</button>`).join("")}</div>` +
+    (tab === "apariencia" ? _cfgApariencia() : tab === "interfaz" ? _cfgInterfaz() : _cfgDatos());
+}
+function cfgSetTab(tab) { _cfg.tab = tab; renderConfig(); }
+
+const _cfgSeg = (items, actual, fn) => `<div class="segmented" role="group">${items.map(([v, l]) =>
+  `<button type="button" class="${v === actual ? "active" : ""}" aria-pressed="${v === actual}" onclick="${fn}('${v}')">${l}</button>`).join("")}</div>`;
+
+// ── Apariencia ──
+function _cfgPresetsHTML() {
+  const actual = TEMA.actual.preset;
+  return TEMA.PRESETS.map((p) => {
+    const on = p.id === actual;
+    return `<button type="button" class="cfg-preset ${on ? "is-active" : ""}" aria-pressed="${on}" onclick="cfgPreset('${p.id}')">
+      <span class="cfg-dots">${p.muestras.map((c) => `<i style="background:${c}"></i>`).join("")}</span>
+      <strong>${escapeHTML(p.nombre)}${on ? " ✓" : ""}</strong></button>`;
+  }).join("");
+}
+function _cfgTonosHTML() {
+  // Se usan las variables reales: lo que ves aquí es exactamente lo que usa la app en el modo actual.
+  const chip = (label, bg, fg) => `<div class="cfg-tono" style="background:${bg};color:${fg}">${label}</div>`;
+  return [
+    chip("Fondo", "var(--color-bg)", "var(--color-text)"), chip("Tarjetas", "var(--color-surface)", "var(--color-text)"),
+    chip("Campos", "var(--color-surface-alt)", "var(--color-text)"), chip("Bordes", "var(--color-border)", "var(--color-text)"),
+    chip("Texto", "var(--color-text)", "var(--color-bg)"), chip("Texto suave", "var(--color-text-muted)", "var(--color-bg)"),
+    chip("Principal", "var(--color-accent)", "var(--on-accent, #fff)"), chip("Principal al pasar", "var(--color-accent-dark)", "var(--on-accent, #fff)"),
+    chip("Principal suave", "var(--color-accent-soft)", "var(--color-text)"), chip("Resaltado", "var(--color-accent2)", "#111827"),
+    chip("Resaltado suave", "var(--color-accent2-soft)", "var(--color-text)"),
+  ].join("");
+}
+function _cfgAvisoHTML() {
+  const l = TEMA.legibilidad();
+  return l.ajustadoClaro || l.ajustadoOscuro
+    ? `ℹ️ Para que se lea bien, el color principal se matiza un poco en modo ${[l.ajustadoClaro && "claro", l.ajustadoOscuro && "oscuro"].filter(Boolean).join(" y ")}.` : "";
+}
+function _cfgApariencia() {
+  const t = TEMA.actual, modo = TEMA.modoGuardado();
+  return `
+    <div class="chart-card cfg-card">
+      <h3>Modo</h3>
+      ${_cfgSeg([["light", "☀️ Claro"], ["dark", "🌙 Oscuro"], ["auto", "💻 Automático"]], modo, "cfgModo")}
+      <p class="form-hint">Automático sigue el modo claro/oscuro de tu dispositivo.</p>
+    </div>
+    <div class="chart-card cfg-card">
+      <h3>Paletas predeterminadas</h3>
+      <p class="form-hint" style="margin:-8px 0 12px;">Combinaciones listas. Toca una para aplicarla; abajo puedes ajustar cada color a tu gusto.</p>
+      <div id="cfg-presets" class="cfg-presets">${_cfgPresetsHTML()}</div>
+    </div>
+    <div class="cfg-two">
+      <div class="chart-card cfg-card">
+        <h3>Colores de la interfaz</h3>
+        <p class="form-hint" style="margin:-8px 0 12px;">Elige 3 colores base; el resto se calcula solo.</p>
+        <div class="cfg-colors">
+          <label class="cfg-color"><span class="cfg-color-name">Fondo</span><span class="cfg-color-desc">Matiz de fondos, tarjetas y bordes</span>
+            <input type="color" id="cfg-c-fondo" value="${t.fondo || "#0d9488"}" oninput="cfgColor('fondo', this.value)" aria-label="Color de fondo"></label>
+          <label class="cfg-color"><span class="cfg-color-name">Principal</span><span class="cfg-color-desc">Botones, pestañas y selección</span>
+            <input type="color" id="cfg-c-principal" value="${t.principal}" oninput="cfgColor('principal', this.value)" aria-label="Color principal"></label>
+          <label class="cfg-color"><span class="cfg-color-name">Resaltado</span><span class="cfg-color-desc">Detalles y acentos</span>
+            <input type="color" id="cfg-c-resaltado" value="${t.resaltado}" oninput="cfgColor('resaltado', this.value)" aria-label="Color de resaltado"></label>
+        </div>
+        <p class="form-hint" id="cfg-fondo-nota">${t.fondo ? "" : "El fondo usa los tonos originales de la app."}</p>
+        <p class="form-hint" id="cfg-aviso" aria-live="polite">${_cfgAvisoHTML()}</p>
+        <div class="cfg-preview" aria-label="Vista previa">
+          <button type="button" class="btn-primary btn-sm">Botón de ejemplo</button>
+          <button type="button" class="filter-chip active">Pestaña activa</button>
+          <button type="button" class="filter-chip">Pestaña</button>
+          <span class="paid-badge paid">Pagado</span>
+          <button type="button" class="btn-secondary btn-sm" onclick="cfgRestablecer()">Restablecer colores</button>
+        </div>
+      </div>
+      <div class="chart-card cfg-card">
+        <h3>Tonalidades</h3>
+        <p class="form-hint" style="margin:-8px 0 12px;">Así se ve la paleta en el modo actual.</p>
+        <div id="cfg-tonos" class="cfg-tonos">${_cfgTonosHTML()}</div>
+      </div>
+    </div>`;
+}
+
+function _cfgRefrescarVivo() {   // sin volver a dibujar los selectores de color (así no se cierran mientras eliges)
+  const set = (id, h) => { const el = document.getElementById(id); if (el) el.innerHTML = h; };
+  set("cfg-presets", _cfgPresetsHTML()); set("cfg-tonos", _cfgTonosHTML()); set("cfg-aviso", _cfgAvisoHTML());
+  set("cfg-fondo-nota", TEMA.actual.fondo ? "" : "El fondo usa los tonos originales de la app.");
+}
+function _cfgAplicado() {
+  if (typeof _refreshThemeDependents === "function") _refreshThemeDependents();
+  if (typeof renderSettingsMenu === "function") renderSettingsMenu();
+}
+function cfgModo(m) { TEMA.setModo(m); _cfgAplicado(); renderConfig(); }
+function cfgPreset(id) { TEMA.aplicarPreset(id); _cfgAplicado(); renderConfig(); }
+function cfgColor(campo, valor) {
+  if (!["fondo", "principal", "resaltado"].includes(campo) || !TEMA.esHex(valor)) return;
+  TEMA.cambiar({ [campo]: valor });
+  _cfgAplicado();
+  _cfgRefrescarVivo();
+}
+function cfgRestablecer() { TEMA.restablecer(); _cfgAplicado(); renderConfig(); if (typeof showToast === "function") showToast("Colores restablecidos"); }
+
+// ── Interfaz ──
+function _cfgInterfaz() {
+  const p = TEMA.prefs(), vista = ["cards", "compact", "list", "table"].includes(AppState.expositorView) ? AppState.expositorView : "cards";
+  return `
+    <div class="chart-card cfg-card">
+      <h3>Vista de Expositores</h3>
+      ${_cfgSeg([["cards", "Tarjetas"], ["compact", "Compacta"], ["list", "Lista"], ["table", "Tabla"]], vista, "cfgVista")}
+      <p class="form-hint">Es la misma opción que está en el directorio; se recuerda al recargar.</p>
+    </div>
+    <div class="chart-card cfg-card">
+      <h3>Tamaño del texto</h3>
+      ${_cfgSeg([["pequeno", "Pequeño"], ["normal", "Normal"], ["grande", "Grande"]], p.tamano, "cfgTamano")}
+      <p class="form-hint">«Normal» se adapta solo al tamaño de tu pantalla.</p>
+    </div>
+    <div class="chart-card cfg-card">
+      <h3>Densidad</h3>
+      ${_cfgSeg([["comoda", "Cómoda"], ["compacta", "Compacta"]], p.densidad, "cfgDensidad")}
+      <p class="form-hint">Compacta reduce los espacios para ver más información a la vez.</p>
+    </div>`;
+}
+function cfgVista(v) {
+  if (getActiveBazaar()) setExpositorView(v); else { AppState.expositorView = v; saveState(); }
+  renderConfig();
+}
+function cfgTamano(v) { TEMA.setPrefs({ tamano: v }); if (typeof _refreshThemeDependents === "function") _refreshThemeDependents(); renderConfig(); }
+function cfgDensidad(v) { TEMA.setPrefs({ densidad: v }); renderConfig(); }
+
+// ── Datos y equipo ──
+function _cfgDatos() {
+  const modo = StorageAdapter.mode(), hayBazar = Boolean(getActiveBazaar());
+  const btn = (txt, fn, off) => `<button type="button" class="btn-secondary btn-sm" ${off ? "disabled" : ""} onclick="${fn}">${txt}</button>`;
+  return `
+    <div class="chart-card cfg-card">
+      <h3>Almacenamiento</h3>
+      ${_cfgSeg([["local", "💻 Local"], ["team", "👥 Equipo"]], modo, "setStorageMode")}
+      <p class="form-hint">${modo === "team" ? "Equipo: tus cambios se sincronizan con la hoja de Google de tu grupo." : "Local: tus datos viven solo en este navegador."}</p>
+      ${modo === "team" ? `<div class="cfg-actions">${btn("🔄 Sincronizar ahora", "syncNowTeam()")}${btn("⚙️ Conexión…", "openTeamConfig()")}${btn("👥 Miembros y roles…", "openEquipo()", !hayBazar && !teamIsOwner())}${btn("🛡️ Administración", "switchTab('admin')")}</div>` : ""}
+    </div>
+    <div class="chart-card cfg-card">
+      <h3>Respaldo</h3>
+      <div class="cfg-actions">
+        ${btn("📄 Guardar datos (JSON)", "exportarJSON()")}${btn("🛡️ Respaldo completo", "exportarJSONCompleto()")}
+        ${btn("📦 Exportar bazar…", "openBackupExport()", !hayBazar)}${btn("📗 Plan del evento (Excel)", "exportarPlanEventoXLSX()", !hayBazar)}
+        ${btn("📥 Importar…", "document.getElementById('import-json-input').click()")}
+      </div>
+    </div>
+    <div class="chart-card cfg-card">
+      <h3>Privacidad</h3>
+      <p class="form-hint" style="margin-top:0;">Qué datos se guardan, dónde y quién puede verlos.</p>
+      <div class="cfg-actions">${btn("🔒 Aviso de privacidad", "openPrivacidad()")}</div>
+    </div>`;
+}
+
+if (typeof module !== "undefined") module.exports = { renderConfig };
