@@ -16,14 +16,25 @@ function renderConfig() {
   if (!box) return;
   const tab = CFG_TABS.some((t) => t.id === _cfg.tab) ? _cfg.tab : "apariencia";
   _cfg.tab = tab;
-  box.innerHTML = `<div class="cfg-tabs" role="tablist" aria-label="Configuración">${CFG_TABS.map((t) =>
-    `<button type="button" role="tab" class="cfg-tab ${t.id === tab ? "active" : ""}" aria-selected="${t.id === tab}" onclick="cfgSetTab('${t.id}')">${t.label}</button>`).join("")}</div>` +
-    (tab === "apariencia" ? _cfgApariencia() : tab === "interfaz" ? _cfgInterfaz() : _cfgDatos());
+  const tabs = CFG_TABS.map((t) => {
+    const active = t.id === tab;
+    return `<button type="button" role="tab" class="cfg-tab ${active ? "active" : ""}" aria-selected="${active}" onclick="cfgSetTab('${t.id}')">${t.label}</button>`;
+  }).join("");
+  let content;
+  if (tab === "apariencia") content = _cfgApariencia();
+  else if (tab === "interfaz") content = _cfgInterfaz();
+  else content = _cfgDatos();
+  box.innerHTML = `<div class="cfg-tabs" role="tablist" aria-label="Configuración">${tabs}</div>${content}`;
 }
 function cfgSetTab(tab) { _cfg.tab = tab; renderConfig(); }
 
-const _cfgSeg = (items, actual, fn) => `<div class="segmented" role="group">${items.map(([v, l]) =>
-  `<button type="button" class="${v === actual ? "active" : ""}" aria-pressed="${v === actual}" onclick="${fn}('${v}')">${l}</button>`).join("")}</div>`;
+const _cfgSeg = (items, actual, fn) => {
+  const buttons = items.map(([v, l]) => {
+    const active = v === actual;
+    return `<button type="button" class="${active ? "active" : ""}" aria-pressed="${active}" onclick="${fn}('${v}')">${l}</button>`;
+  }).join("");
+  return `<div class="segmented" role="group">${buttons}</div>`;
+};
 
 // ── Apariencia ──
 function _cfgPresetsHTML() {
@@ -45,6 +56,10 @@ function _cfgTonosHTML() {
     chip("Principal", "var(--color-accent)", "var(--on-accent, #fff)"), chip("Principal al pasar", "var(--color-accent-dark)", "var(--on-accent, #fff)"),
     chip("Principal suave", "var(--color-accent-soft)", "var(--color-text)"), chip("Resaltado", "var(--color-accent2)", "#111827"),
     chip("Resaltado suave", "var(--color-accent2-soft)", "var(--color-text)"),
+    chip("Pagado", "var(--color-paid-card)", "var(--color-paid-card-text)"),
+    chip("Sin pagar", "var(--color-unpaid-card)", "var(--color-unpaid-card-text)"),
+    chip("Baneado", "var(--color-banned)", "var(--color-banned-text)"),
+    chip("Asistencia", "var(--color-attendance-soft)", "var(--color-attendance)"),
   ].join("");
 }
 function _cfgAvisoHTML() {
@@ -138,7 +153,11 @@ function cfgVista(v) {
   if (getActiveBazaar()) setExpositorView(v); else { AppState.expositorView = v; saveState(); }
   renderConfig();
 }
-function cfgTamano(v) { TEMA.setPrefs({ tamano: v }); if (typeof _refreshThemeDependents === "function") _refreshThemeDependents(); renderConfig(); }
+function cfgTamano(v) {
+  TEMA.setPrefs({ tamano: v });
+  if (typeof _refreshThemeDependents === "function") _refreshThemeDependents();
+  renderConfig();
+}
 function cfgDensidad(v) { TEMA.setPrefs({ densidad: v }); renderConfig(); }
 
 // ── Datos y equipo ──

@@ -27,6 +27,17 @@
   --color-paid-soft:    #d1fae5;
   --color-unpaid:       #f59e0b;
   --color-unpaid-soft:  #fef3c7;
+  --color-paid-card:    #047857;
+  --color-paid-card-text: #f0fdf4;
+  --color-paid-card-border: #34d399;
+  --color-unpaid-card:  #f59e0b;
+  --color-unpaid-card-text: #ffffff;
+  --color-unpaid-card-border: #fbbf24;
+  --color-banned:       #b91c1c;
+  --color-banned-text:  #ffffff;
+  --color-banned-border: #f87171;
+  --color-attendance:   #10b981;
+  --color-attendance-soft: #d1fae5;
 
   /* Tipografía */
   --font-display: 'Outfit', sans-serif;
@@ -79,6 +90,7 @@ body.dark {
   --color-accent2-soft: rgba(245,158,11,.18);
   --color-danger-soft:  rgba(239,68,68,.18);
   --color-success-soft: rgba(16,185,129,.18);
+  --color-attendance-soft: rgba(16,185,129,.18);
 }
 body.dark .sidebar,
 body.dark .header,
@@ -315,10 +327,10 @@ a{color:inherit;text-decoration:none}
 .status-publicada{background:var(--color-success-soft);color:#047857;border-color:#a7f3d0}
 .expositor-card .paid-badge{font-size:var(--fs-sm);font-weight:800;padding:5px 13px}
 .expositor-card .paid-badge.paid{
-  background:#047857;color:#f0fdf4;border:1.5px solid #34d399;
+  background:var(--color-paid-card);color:var(--color-paid-card-text);border:1.5px solid var(--color-paid-card-border);
 }
 .expositor-card .paid-badge.unpaid{
-  background:#f59e0b;color:#fff;border:1.5px solid #fbbf24;
+  background:var(--color-unpaid-card);color:var(--color-unpaid-card-text);border:1.5px solid var(--color-unpaid-card-border);
 }
 .expositor-card .publication-status{
   font-size:var(--fs-sm);font-weight:800;letter-spacing:.01em;
@@ -403,13 +415,16 @@ a{color:inherit;text-decoration:none}
 .btn-pay-toggle:hover{filter:brightness(.92)}
 
 .expositor-card .btn-pay-toggle.mark-paid{
-  background:#047857;color:#f0fdf4;border-color:#34d399;
+  background:var(--color-paid-card);color:var(--color-paid-card-text);border-color:var(--color-paid-card-border);
 }
 .expositor-card .btn-pay-toggle.mark-unpaid{
-  background:#f59e0b;color:#fff;border:1.5px solid #fbbf24;
+  background:var(--color-unpaid-card);color:var(--color-unpaid-card-text);border:1.5px solid var(--color-unpaid-card-border);
 }
 .expositor-card .btn-danger{
   background:#b91c1c;color:#fff;border:1.5px solid #f87171;
+}
+.expositor-card .card-actions-tools button[onclick^="toggleExpositorBan"].btn-danger{
+  background:var(--color-banned);color:var(--color-banned-text);border-color:var(--color-banned-border);
 }
 .expositor-card .btn-pay-toggle,
 .expositor-card .btn-danger{
@@ -526,7 +541,6 @@ a{color:inherit;text-decoration:none}
 }
 .payments-table{width:100%;min-width:46rem;border-collapse:collapse}
 .minute-table{min-width:760px}
-.payments-table th{white-space:nowrap}
 .costos-table-scroll{
   width:100%;min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden;
   -webkit-overflow-scrolling:touch;overscroll-behavior-inline:contain;scrollbar-width:thin;
@@ -544,7 +558,7 @@ a{color:inherit;text-decoration:none}
   font-size:var(--fs-xs);font-weight:700;
   color:var(--color-text-muted);text-transform:uppercase;
   letter-spacing:.06em;padding:var(--space-3) var(--space-4);
-  text-align:left;
+  text-align:left;white-space:nowrap;
 }
 .payments-table td{
   padding:var(--space-3) var(--space-4);
@@ -677,7 +691,7 @@ body.dark #bazaar-canvas{
 .btn-status:hover{opacity:0.85}
 .btn-status.active{opacity:1;transform:scale(1.05)}
 
-.btn-status.attended{background:var(--color-success-soft);color:var(--color-success)}
+.btn-status.attended{background:var(--color-attendance-soft);color:var(--color-attendance)}
 .btn-status.absent{background:var(--color-danger-soft);color:var(--color-danger)}
 .btn-status.canceled{background:var(--color-surface-alt);color:var(--color-text-muted)}
 .btn-status.pending{background:var(--color-warning-soft);color:var(--color-warning)}
@@ -761,6 +775,10 @@ body.dark #bazaar-canvas{
   overflow:hidden;color:var(--color-text);background:var(--color-surface);
   border:1px solid var(--color-border);border-radius:var(--radius-xl);
   box-shadow:var(--shadow-lg);animation:slideUp .2s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .modal-box, .table-owner-picker-dialog { animation: none; }
 }
 .table-owner-picker-header{
   display:flex;align-items:flex-start;justify-content:space-between;gap:var(--space-4);
@@ -876,7 +894,7 @@ body.dark .switch input:not(:checked)+.slider{background:#28454a;border-color:#7
 .exp-payment-balance{display:flex;justify-content:space-between;align-items:center;gap:var(--space-3);padding:var(--space-3) var(--space-4);margin:0 0 var(--space-3);border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-surface-alt);color:var(--color-text-muted);font-size:var(--fs-sm)}
 .exp-payment-balance strong{color:var(--color-text);font-size:var(--fs-md);font-variant-numeric:tabular-nums}
 .exp-payment-paid-badge{padding:var(--space-3) var(--space-4);margin:0 0 var(--space-3);border:1px solid #a7f3d0;border-radius:var(--radius-md);background:#ecfdf5;color:#047857;font-size:var(--fs-sm);font-weight:800}
-body.dark .exp-payment-paid-badge{border-color:rgba(16,185,129,.45);background:rgba(16,185,129,.12);color:#a7f3d0}
+body.dark .exp-payment-paid-badge{border-color:#34d399;background:#064e3b;color:#d1fae5}
 
 .modal-box-wide.expositor-wizard-modal{width:min(780px,94vw);max-height:92vh}
 .expositor-wizard-modal .avatar-upload-area{flex-direction:row;justify-content:flex-start;padding:var(--space-3) var(--space-4);gap:var(--space-4)}
@@ -948,7 +966,7 @@ body.dark .exp-payment-paid-badge{border-color:rgba(16,185,129,.45);background:r
   border-radius:var(--radius-full);background:var(--color-accent-soft);
   color:var(--color-accent);font-size:var(--fs-xs);font-weight:800;
 }
-.category-type-badge.subcategory{background:#8b5cf620;color:#8b5cf6}
+.category-type-badge.subcategory{background:#ede9fe;color:#5b21b6}
 .subcategory-popup-list{display:grid;gap:var(--space-2)}
 .subcategory-popup-row{
   display:flex;justify-content:space-between;align-items:center;gap:var(--space-3);
@@ -1033,7 +1051,7 @@ body.dark .exp-payment-paid-badge{border-color:rgba(16,185,129,.45);background:r
   padding:var(--space-3) var(--space-6);border-radius:var(--radius-full);
   font-size:var(--fs-sm);font-weight:600;z-index:999;
   box-shadow:0 4px 18px rgba(0,0,0,.28);
-  transition:all .35s cubic-bezier(.34,1.56,.64,1);opacity:0;pointer-events:none;
+  transition:opacity .35s ease,transform .35s cubic-bezier(.34,1.56,.64,1);opacity:0;pointer-events:none;
   white-space:nowrap;
 }
 #toast.show{transform:translateX(-50%) translateY(0);opacity:1}
@@ -1084,9 +1102,9 @@ body.dark .exp-payment-paid-badge{border-color:rgba(16,185,129,.45);background:r
 .notification-card-detail{font-size:var(--fs-xs);font-weight:900;letter-spacing:.01em;margin-top:2px;color:#fff}
 .notification-card-actions{display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end}
 .notification-card .btn-secondary{
-  background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.28);
+  background:#fff;color:#12383c;border-color:#fff;
 }
-.notification-card .btn-secondary:hover{background:rgba(255,255,255,.2);color:#fff;border-color:#fff}
+.notification-card .btn-secondary:hover{background:#fce7e7;color:#12383c;border-color:#fff}
 @media(max-width:768px){
   .notification-card{align-items:flex-start;flex-direction:column}
   .notification-card-actions{justify-content:flex-start}

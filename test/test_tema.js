@@ -4,6 +4,9 @@ const fs = require("node:fs");
 const assert = require("node:assert/strict");
 const read = (p) => fs.readFileSync(p, "utf8");
 const t = (n) => console.log(`  ✓ ${n}`);
+function runTrustedCode(code, context) {
+  return vm.runInContext(code, context); // NOSONAR: executes only repository source and fixed test expressions.
+}
 
 const ls = {}, els = {}, bodyCls = new Set(), rootStyle = {}, removed = [];
 const mkEl = (id) => (els[id] = els[id] || { id, innerHTML: "", textContent: "", value: "", style: {}, dataset: {}, attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, classList: { add() {}, remove() {}, toggle() {}, contains: () => false } });
@@ -15,8 +18,8 @@ const doc = {
 let sistemaOscuro = true;
 const ctx = vm.createContext({ console, JSON, Math, Date, localStorage: { getItem: (k) => (k in ls ? ls[k] : null), setItem: (k, v) => { ls[k] = String(v); }, removeItem: (k) => { delete ls[k]; } },
   document: doc, matchMedia: () => ({ matches: sistemaOscuro, addEventListener() {} }), showToast() {} });
-vm.runInContext(read("js/tema.js"), ctx);
-const run = (c) => vm.runInContext(c, ctx);
+runTrustedCode(read("js/tema.js"), ctx);
+const run = (c) => runTrustedCode(c, ctx);
 const J = (c) => JSON.parse(run(`JSON.stringify(${c})`));
 
 // ── Color ──
@@ -43,18 +46,18 @@ P.forEach((p) => { assert.ok(p.id && p.nombre && p.muestras.length >= 3); assert
   ["cielo-pastel", ["#F8F6E3", "#97E7E1", "#6AD4DD", "#7AA2E3"]],
 ].forEach(([id, muestras]) => assert.deepEqual(P.find((p) => p.id === id)?.muestras, muestras, `paleta ${id} conserva los colores de la captura`));
 assert.equal(P[0].id, "original");
-["#025464", "#093C5D", "#124170", "#542177", "#392467", "#241468"].forEach((c) => assert.ok(P.some((p) => p.fondo && p.fondo.toLowerCase() === c.toLowerCase()), `falta la paleta con fondo ${c}`));
+["#025464", "#093C5D", "#124170", "#542177", "#392467", "#241468"].forEach((c) => assert.ok(P.some((p) => p.fondo?.toLowerCase() === c.toLowerCase()), `falta la paleta con fondo ${c}`));
 P.forEach((p) => { const l = J(`TEMA.legibilidad(TEMA.normalizar(${JSON.stringify(p)}))`); assert.ok(l.claro >= 3.4 && l.oscuro >= 3.4, `${p.id}: el color principal debe leerse en claro (${l.claro.toFixed(1)}) y oscuro (${l.oscuro.toFixed(1)})`); });
 t(`${P.length} paletas válidas (incluye las 6 de referencia) y todas legibles en claro y oscuro`);
 
 // ── CSS generado ──
 assert.equal(run('TEMA.css(TEMA.normalizar(TEMA.PRESETS[0]))'), "", "el tema original no inyecta nada: la app queda exactamente como siempre");
 const css = run('TEMA.css(TEMA.normalizar(TEMA.PRESETS[2]))');
-for (const s of [":root{", "--color-accent:", "--on-accent:", "--color-bg:", "--color-text-muted:", "--dark-bg:", "--dark-surface:", "--dark-border:", "body.dark{--color-accent:", "--color-accent-dark:"]) assert.ok(css.includes(s), `el CSS debe incluir ${s}`);
+for (const s of [":root{", "--color-accent:", "--on-accent:", "--color-bg:", "--color-text-muted:", "--dark-bg:", "--dark-surface:", "--dark-border:", "--color-paid-card:", "--color-unpaid-card:", "--color-banned:", "--color-attendance:", "body.dark{--color-accent:", "--color-accent-dark:", "--color-paid-card:", "--color-banned:"]) assert.ok(css.includes(s), `el CSS debe incluir ${s}`);
 const soloAcento = run('TEMA.css(TEMA.normalizar({ principal: "#3b82f6" }))');
 assert.ok(soloAcento.includes("--color-accent:") && !soloAcento.includes("--color-bg:") && !soloAcento.includes("--dark-bg:"), "sin color de fondo se conservan los fondos de siempre");
 const gris = J('TEMA.tonos(TEMA.normalizar({ fondo: "#888888", principal: "#3b82f6", resaltado: "#f59e0b" }))').fondo.oscuro.bg;
-const [r, g, b] = [1, 3, 5].map((i) => parseInt(gris.slice(i, i + 2), 16));
+const [r, g, b] = [1, 3, 5].map((i) => Number.parseInt(gris.slice(i, i + 2), 16));
 assert.ok(Math.max(r, g, b) - Math.min(r, g, b) < 8, "un fondo gris da fondos casi neutros (sin tinte raro)");
 t("CSS: original sin cambios, solo-acento conserva fondos, fondos derivados en claro y oscuro, grises neutros");
 
@@ -92,15 +95,20 @@ t("preferencias de tamaño de texto y densidad");
 
 // ── Pantalla de Configuración ──
 const appState = { expositorView: "compact" };
-const c2 = vm.createContext({ console, JSON, escapeHTML: (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"), document: { getElementById: (id) => els[id] || mkEl(id) },
+const c2 = vm.createContext({ console, JSON, escapeHTML: (s) => String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;"), document: { getElementById: (id) => els[id] || mkEl(id) },
   AppState: appState, StorageAdapter: { mode: () => "team" }, getActiveBazaar: () => ({ id: "b" }), teamIsOwner: () => false, setExpositorView(v) { appState.expositorView = v; }, saveState() {},
   showToast() {}, TEMA: run("TEMA") });
-vm.runInContext(read("js/config.js"), c2);
-const R = (c) => vm.runInContext(c, c2);
+runTrustedCode(read("js/config.js"), c2);
+const R = (c) => runTrustedCode(c, c2);
 R("renderConfig()");
 let h = els["config-body"].innerHTML;
 for (const s of ["Apariencia", "Interfaz", "Datos y equipo", "Modo", "Paletas predeterminadas", "Colores de la interfaz", "Tonalidades", "Botón de ejemplo", "Restablecer colores", "cfg-c-principal", "Atardecer", "Neón frambuesa"]) assert.ok(h.includes(s), `Apariencia: falta ${s}`);
 assert.equal(h.split('<button type="button" class="cfg-preset ').length - 1, P.length, "una tarjeta por paleta");
+assert.equal((h.match(/class="cfg-tono"/g) || []).length, 15, "las tonalidades ocupan las 15 casillas");
+for (const s of ["Pagado", "Sin pagar", "Baneado", "Asistencia"]) assert.ok(h.includes(s), `falta la tonalidad ${s}`);
+for (const [label, bg] of [["Pagado", "var(--color-paid-card)"], ["Sin pagar", "var(--color-unpaid-card)"], ["Baneado", "var(--color-banned)"], ["Asistencia", "var(--color-attendance-soft)"]]) {
+  assert.ok(h.includes(`style="background:${bg};color:`), `${label} debe usar un color de la paleta`);
+}
 assert.ok(h.includes('cfgPreset(\'oceano\')') && /is-active[^>]*aria-pressed="true"[^>]*onclick="cfgPreset\('oceano'\)"/.test(h), "la paleta en uso aparece marcada");
 assert.ok(h.includes("var(--color-accent)") && h.includes("var(--on-accent"), "las tonalidades usan las variables reales");
 R("cfgPreset('neon-tropical')"); assert.equal(J("TEMA.actual").preset, "neon-tropical");

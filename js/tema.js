@@ -34,19 +34,29 @@ const TEMA = (() => {
 
   // ── Color ──
   const esHex = (v) => HEX.test(String(v || ""));
-  function hex2rgb(h) { const n = parseInt(String(h).slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+  function hex2rgb(h) { const n = Number.parseInt(String(h).slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
   const rgb2hex = (c) => "#" + c.map((v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, "0")).join("");
   function rgb2hsl([r, g, b]) {
     r /= 255; g /= 255; b /= 255;
     const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, d = max - min;
     if (!d) return [0, 0, l];
     const s = d / (1 - Math.abs(2 * l - 1));
-    const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    let h;
+    if (max === r) h = ((g - b) / d) % 6;
+    else if (max === g) h = (b - r) / d + 2;
+    else h = (r - g) / d + 4;
     return [(h * 60 + 360) % 360, s, l];
   }
   function hsl2rgb(h, s, l) {
     const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = l - c / 2;
-    const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+    let rgb;
+    if (h < 60) rgb = [c, x, 0];
+    else if (h < 120) rgb = [x, c, 0];
+    else if (h < 180) rgb = [0, c, x];
+    else if (h < 240) rgb = [0, x, c];
+    else if (h < 300) rgb = [x, 0, c];
+    else rgb = [c, 0, x];
+    const [r, g, b] = rgb;
     return [(r + m) * 255, (g + m) * 255, (b + m) * 255];
   }
   const hsl = (h, s, l) => rgb2hex(hsl2rgb(h, s, l));
@@ -93,13 +103,14 @@ const TEMA = (() => {
   function css(t) {
     if (esOriginal(t)) return "";
     const k = tonos(t), r2 = hex2rgb(t.resaltado).join(","), rgbC = hex2rgb(k.accentClaro).join(","), rgbO = hex2rgb(k.accentOscuro).join(",");
-    let root = `--color-accent:${k.accentClaro};--accent-rgb:${rgbC};--on-accent:${k.onClaro};--color-accent2:${t.resaltado};--color-accent2-soft:color-mix(in srgb, ${t.resaltado} 22%, #ffffff);`;
+    const onAccent2 = textoSobre(t.resaltado);
+    let root = `--color-accent:${k.accentClaro};--accent-rgb:${rgbC};--on-accent:${k.onClaro};--color-accent2:${t.resaltado};--color-accent2-soft:color-mix(in srgb, ${t.resaltado} 22%, #ffffff);--color-paid-card:${k.accentClaro};--color-paid-card-text:${k.onClaro};--color-paid-card-border:${k.accentClaro};--color-unpaid-card:${t.resaltado};--color-unpaid-card-text:${onAccent2};--color-unpaid-card-border:${t.resaltado};--color-banned:color-mix(in srgb, ${k.accentClaro} 80%, #000000);--color-banned-text:${k.onClaro};--color-banned-border:${k.accentClaro};--color-attendance:${k.accentClaro};--color-attendance-soft:color-mix(in srgb, ${k.accentClaro} 20%, #ffffff);`;
     if (k.fondo) {
       const c = k.fondo.claro, d = k.fondo.oscuro;
       root += `--color-bg:${c.bg};--color-surface:${c.surface};--color-surface-alt:${c.alt};--color-border:${c.border};--color-text:${c.text};--color-text-muted:${c.muted};` +
         `--dark-bg:${d.bg};--dark-surface:${d.surface};--dark-surface-alt:${d.alt};--dark-border:${d.border};--dark-text:${d.text};--dark-muted:${d.muted};`;
     }
-    return `:root{${root}}\nbody.dark{--color-accent:${k.accentOscuro};--accent-rgb:${rgbO};--on-accent:${k.onOscuro};--color-accent-dark:color-mix(in srgb, var(--color-accent) 80%, #000000);--color-accent2-soft:rgba(${r2},.18);}`;
+    return `:root{${root}}\nbody.dark{--color-accent:${k.accentOscuro};--accent-rgb:${rgbO};--on-accent:${k.onOscuro};--color-accent-dark:color-mix(in srgb, var(--color-accent) 80%, #000000);--color-accent2-soft:rgba(${r2},.18);--color-paid-card:${k.accentOscuro};--color-paid-card-text:${k.onOscuro};--color-paid-card-border:${k.accentOscuro};--color-unpaid-card:${t.resaltado};--color-unpaid-card-text:${onAccent2};--color-unpaid-card-border:${t.resaltado};--color-banned:color-mix(in srgb, ${k.accentOscuro} 80%, #000000);--color-banned-text:${k.onOscuro};--color-banned-border:${k.accentOscuro};--color-attendance:${k.accentOscuro};--color-attendance-soft:rgba(${rgbO},.18);}`;
   }
 
   // ── Guardado ──
@@ -167,10 +178,10 @@ const TEMA = (() => {
 
   // ── Preferencias de interfaz (solo en este dispositivo) ──
   const TAMANOS = { pequeno: 14, normal: 0, grande: 18 };           // 0 = tamaño propio de la app (se adapta a pantallas anchas)
-  const DENSIDADES = ["comoda", "compacta"];
+  const DENSIDADES = new Set(["comoda", "compacta"]);
   function prefs() {
     let p = {}; try { p = JSON.parse(leer(PREFS_KEY)) || {}; } catch { /* dañado */ }
-    return { tamano: p.tamano in TAMANOS ? p.tamano : "normal", densidad: DENSIDADES.includes(p.densidad) ? p.densidad : "comoda" };
+    return { tamano: p.tamano in TAMANOS ? p.tamano : "normal", densidad: DENSIDADES.has(p.densidad) ? p.densidad : "comoda" };
   }
   function aplicarPrefs(p = prefs()) {
     if (typeof document === "undefined") return p;
