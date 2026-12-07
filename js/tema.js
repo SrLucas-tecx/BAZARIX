@@ -23,9 +23,13 @@ const TEMA = (() => {
     { id: "lavanda-rosa", nombre: "Lavanda rosa", fondo: "#392467", principal: "#A367B1", resaltado: "#FFD1E3", muestras: ["#392467", "#5D3587", "#A367B1", "#FFD1E3"] },
     { id: "neon-frambuesa", nombre: "Neón frambuesa", fondo: "#241468", principal: "#EA1179", resaltado: "#F79BD3", muestras: ["#241468", "#9F0D7F", "#EA1179", "#F79BD3"] },
     { id: "medianoche", nombre: "Medianoche", fondo: "#1e1b4b", principal: "#6366f1", resaltado: "#fbbf24", muestras: ["#1e1b4b", "#6366f1", "#fbbf24"] },
-    { id: "bosque", nombre: "Bosque", fondo: "#14532d", principal: "#16a34a", resaltado: "#eab308", muestras: ["#14532d", "#16a34a", "#eab308"] },
     { id: "grafito", nombre: "Grafito", fondo: "#374151", principal: "#3b82f6", resaltado: "#f59e0b", muestras: ["#374151", "#3b82f6", "#f59e0b"] },
-    { id: "carmesi", nombre: "Carmesí nocturno", fondo: "#4c0519", principal: "#e11d48", resaltado: "#fb923c", muestras: ["#4c0519", "#e11d48", "#fb923c"] },
+    { id: "azul-borgona", nombre: "Azul y borgoña", fondo: "#293865", principal: "#843054", resaltado: "#8BCCB9", muestras: ["#293865", "#843054", "#8BCCB9", "#C4FFE6"] },
+    { id: "violeta-turquesa", nombre: "Violeta y turquesa", fondo: "#4E1F6E", principal: "#3E3E75", resaltado: "#45A9A9", muestras: ["#4E1F6E", "#3E3E75", "#45A9A9", "#98E8DE"] },
+    { id: "neon-electrico", nombre: "Neón eléctrico", fondo: "#0079FF", principal: "#00DFA2", resaltado: "#F6FA70", muestras: ["#0079FF", "#00DFA2", "#F6FA70", "#FF0060"] },
+    { id: "pop-nocturno", nombre: "Pop nocturno", fondo: "#000000", principal: "#9929EA", resaltado: "#FF5FCF", muestras: ["#000000", "#9929EA", "#FF5FCF", "#FAEB92"] },
+    { id: "neon-tropical", nombre: "Neón tropical", fondo: "#00E0BA", principal: "#91008D", resaltado: "#FF3483", muestras: ["#00E0BA", "#91008D", "#FF3483", "#FFCF00"] },
+    { id: "cielo-pastel", nombre: "Cielo pastel", fondo: "#F8F6E3", principal: "#97E7E1", resaltado: "#6AD4DD", muestras: ["#F8F6E3", "#97E7E1", "#6AD4DD", "#7AA2E3"] },
   ];
 
   // ── Color ──

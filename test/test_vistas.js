@@ -88,9 +88,9 @@ setTimeout(() => {
   const html = read("index.html");
   assert.ok(html.indexOf('id="modal-expositor-detalle"') < html.indexOf('id="modal-expositor"'), "«Ver más» va antes del editor para que éste se abra encima");
   for (const v of ["cards", "compact", "list", "table"]) assert.ok(html.includes(`data-view="${v}"`), `botón de vista ${v}`);
-  assert.ok(html.includes('href="vistas.css"') && !html.includes("botones.css"), "vistas.css cargado; botones.css ya no");
-  assert.ok(read("sw.js").includes("vistas.css") && !read("sw.js").includes("botones.css"));
-  const css = read("vistas.css"); assert.equal(css.split("{").length, css.split("}").length);
+  assert.ok(html.includes('href="css/vistas.css"') && !html.includes("botones.css"), "vistas.css cargado; botones.css ya no");
+  assert.ok(read("sw.js").includes("css/vistas.css") && !read("sw.js").includes("botones.css"));
+  const css = read("css/vistas.css"); assert.equal(css.split("{").length, css.split("}").length);
   assert.ok(/#ic-layout-grid/.test(html) && /#ic-table/.test(html), "los botones de vista usan los iconos del sprite");
   const data = read("js/iconos_data.js");
   ["layout-grid", "layout-dashboard", "list", "table"].forEach((n) => assert.ok(data.includes(`"${n}":`), `icono ${n} en el sprite`));

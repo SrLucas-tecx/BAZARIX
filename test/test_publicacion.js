@@ -8,7 +8,7 @@ const EXTERNO_OK = new Set(["BAZARIX-svg.svg"]);   // el icono no viaja en los p
 
 // ── 1. index.html: todo lo que referencia existe y no falta ningún js ──
 const html = read("index.html");
-const locales = [...html.matchAll(/(?:src|href)="((?:js\/)?[\w.\-]+\.(?:js|css|webmanifest|svg))"/g)].map((m) => m[1]);
+const locales = [...html.matchAll(/(?:src|href)="((?:js|css)\/[\w./-]+\.(?:js|css)|[\w.\-]+\.(?:webmanifest|svg))"/g)].map((m) => m[1]);
 locales.filter((f) => !EXTERNO_OK.has(f)).forEach((f) => assert.ok(fs.existsSync(f), `index.html referencia ${f} pero no existe`));
 const jsEnDisco = fs.readdirSync("js").filter((f) => f.endsWith(".js")).map((f) => `js/${f}`);
 jsEnDisco.forEach((f) => assert.ok(locales.includes(f), `${f} existe pero index.html no lo carga`));
@@ -28,7 +28,7 @@ class Resp { constructor(body, o = {}) { this.body = body; this.ok = o.ok !== fa
 const cachesFake = {
   open: async () => ({ put: async (r, v) => { store[key(r)] = v; }, add: async (u) => { if (u === "BAZARIX-svg.svg") throw new Error("404"); store[key(u)] = new Resp("shell:" + u); } }),
   match: async (r) => store[key(r)],
-  keys: async () => ["bazarix-v0", "otra-app", "bazarix-v6-5"],
+  keys: async () => ["bazarix-v0", "bazarix-v6-5", "otra-app", "bazarix-v6-6"],
   delete: async (k) => { deleted.push(k); },
 };
 const deleted = []; let online = true; const netCalls = [];
@@ -45,7 +45,7 @@ const ev = async (type, arg) => { let p; handlers[type](Object.assign(arg || {},
   assert.ok(store[key("js/init.js")] && store[key("index.html")], "precachea la app");
   assert.ok(!store[key("BAZARIX-svg.svg")], "un archivo ausente no tumba la instalación");
   await ev("activate");
-  assert.deepEqual([...deleted], ["bazarix-v0"], "borra solo cachés viejos de BAZARIX");
+  assert.deepEqual([...deleted].sort(), ["bazarix-v0", "bazarix-v6-5"], "borra solo cachés viejos de BAZARIX");
   t("SW: instala aunque falte un archivo y limpia solo sus cachés viejos");
 
   const get = (url, extra = {}) => ({ request: { method: "GET", url, mode: "no-cors", ...extra } });

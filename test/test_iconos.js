@@ -59,8 +59,8 @@ t("los emojis que elige el usuario (selector, categorías, características) y l
 // ── Cableado ──
 const html = read("index.html");
 assert.ok(html.indexOf("js/iconos_data.js") < html.indexOf("js/iconos.js") && html.indexOf("js/iconos.js") < html.indexOf("js/init.js"), "orden: datos → motor → init");
-assert.ok(html.includes('href="iconos.css"'));
-assert.ok(read("sw.js").includes("js/iconos.js") && read("sw.js").includes("js/iconos_data.js") && read("sw.js").includes("iconos.css"), "disponible sin conexión");
-const css = read("iconos.css"); assert.equal(css.split("{").length, css.split("}").length);
+assert.ok(html.includes('href="css/iconos.css"'));
+assert.ok(read("sw.js").includes("js/iconos.js") && read("sw.js").includes("js/iconos_data.js") && read("sw.js").includes("css/iconos.css"), "disponible sin conexión");
+const css = read("css/iconos.css"); assert.equal(css.split("{").length, css.split("}").length);
 t("index.html y el service worker cargan los iconos (también sin conexión)");
 console.log("\nTODO OK");

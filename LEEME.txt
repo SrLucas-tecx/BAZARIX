@@ -1,11 +1,11 @@
 BAZARIX local - paquete: CONFIGURACION y PALETAS DE COLOR (va ENCIMA de los anteriores)
 
-NUEVOS:    js/tema.js, js/config.js, tema.css, test_tema.js, tools/prueba_arranque.js
+NUEVOS:    js/tema.js, js/config.js, css/tema.css, test_tema.js, tools/prueba_arranque.js
 CAMBIADOS: index.html, js/ui.js, js/bazaars.js, sw.js, test_publicacion.js, docs/CHECKLIST_PUBLICACION.md
 
 Que trae:
  - Engrane junto a Catalogos -> pantalla Configuracion con pestanas: Apariencia, Interfaz, Datos y equipo.
- - Apariencia: modo claro/oscuro/automatico, 11 paletas (incluye las 6 de referencia), 3 colores base (Fondo, Principal,
+ - Apariencia: modo claro/oscuro/automatico, 15 paletas (incluye las 6 nuevas de las capturas), 3 colores base (Fondo, Principal,
    Resaltado) y vista de las tonalidades calculadas. "Original" deja la app EXACTAMENTE como estaba.
  - Interfaz: vista de Expositores, tamano del texto y densidad.  Datos y equipo: almacenamiento, respaldo y privacidad.
  - Las preferencias de aspecto se guardan en cada dispositivo (no se suben al equipo).

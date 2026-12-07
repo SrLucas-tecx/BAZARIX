@@ -34,6 +34,14 @@ t("contraste, color del texto sobre botones y ajuste de legibilidad por modo");
 const P = J("TEMA.PRESETS");
 assert.equal(new Set(P.map((p) => p.id)).size, P.length, "ids únicos");
 P.forEach((p) => { assert.ok(p.id && p.nombre && p.muestras.length >= 3); assert.ok(run(`TEMA.esHex("${p.principal}") && TEMA.esHex("${p.resaltado}")`) && (p.fondo === null || run(`TEMA.esHex("${p.fondo}")`))); p.muestras.forEach((c) => assert.ok(run(`TEMA.esHex("${c}")`))); });
+[
+  ["azul-borgona", ["#293865", "#843054", "#8BCCB9", "#C4FFE6"]],
+  ["violeta-turquesa", ["#4E1F6E", "#3E3E75", "#45A9A9", "#98E8DE"]],
+  ["neon-electrico", ["#0079FF", "#00DFA2", "#F6FA70", "#FF0060"]],
+  ["pop-nocturno", ["#000000", "#9929EA", "#FF5FCF", "#FAEB92"]],
+  ["neon-tropical", ["#00E0BA", "#91008D", "#FF3483", "#FFCF00"]],
+  ["cielo-pastel", ["#F8F6E3", "#97E7E1", "#6AD4DD", "#7AA2E3"]],
+].forEach(([id, muestras]) => assert.deepEqual(P.find((p) => p.id === id)?.muestras, muestras, `paleta ${id} conserva los colores de la captura`));
 assert.equal(P[0].id, "original");
 ["#025464", "#093C5D", "#124170", "#542177", "#392467", "#241468"].forEach((c) => assert.ok(P.some((p) => p.fondo && p.fondo.toLowerCase() === c.toLowerCase()), `falta la paleta con fondo ${c}`));
 P.forEach((p) => { const l = J(`TEMA.legibilidad(TEMA.normalizar(${JSON.stringify(p)}))`); assert.ok(l.claro >= 3.4 && l.oscuro >= 3.4, `${p.id}: el color principal debe leerse en claro (${l.claro.toFixed(1)}) y oscuro (${l.oscuro.toFixed(1)})`); });
@@ -95,8 +103,8 @@ for (const s of ["Apariencia", "Interfaz", "Datos y equipo", "Modo", "Paletas pr
 assert.equal(h.split('<button type="button" class="cfg-preset ').length - 1, P.length, "una tarjeta por paleta");
 assert.ok(h.includes('cfgPreset(\'oceano\')') && /is-active[^>]*aria-pressed="true"[^>]*onclick="cfgPreset\('oceano'\)"/.test(h), "la paleta en uso aparece marcada");
 assert.ok(h.includes("var(--color-accent)") && h.includes("var(--on-accent"), "las tonalidades usan las variables reales");
-R("cfgPreset('bosque')"); assert.equal(J("TEMA.actual").preset, "bosque");
-assert.ok(els["config-body"].innerHTML.includes("Bosque ✓"));
+R("cfgPreset('neon-tropical')"); assert.equal(J("TEMA.actual").preset, "neon-tropical");
+assert.ok(els["config-body"].innerHTML.includes("Neón tropical ✓"));
 R("cfgColor('principal', '#ff0000')"); assert.equal(J("TEMA.actual").preset, "custom");
 assert.ok(!els["cfg-presets"].innerHTML.includes("✓"), "al tocar un color ninguna paleta queda marcada");
 assert.ok(els["cfg-tonos"].innerHTML.includes("Principal"), "y se actualizan las tonalidades sin redibujar los selectores de color");
@@ -119,11 +127,11 @@ t("Datos y equipo: almacenamiento, respaldo y privacidad");
 // ── Cableado ──
 const html = read("index.html");
 assert.ok(html.lastIndexOf('rel="stylesheet"') < html.indexOf('src="js/tema.js"') && html.indexOf('src="js/tema.js"') < html.indexOf("</head>"), "tema.js va al final del <head>, después de las hojas de estilo");
-assert.ok(html.includes('href="tema.css"') && html.includes('src="js/config.js"') && html.includes('id="sec-config"') && html.includes("switchTab('config')"));
+assert.ok(html.includes('href="css/tema.css"') && html.includes('src="js/config.js"') && html.includes('id="sec-config"') && html.includes("switchTab('config')"));
 assert.ok(html.indexOf("switchTab('categorias')") < html.indexOf("switchTab('config')"), "el engrane va junto a Catálogos");
 assert.ok(!html.includes("BAZARIX_THEME_ACCENT"), "ya no queda el script viejo del color en el <head>");
 assert.ok(read("js/bazaars.js").includes('"config"]') && read("js/ui.js").includes('renderConfig()') && read("js/ui.js").includes("TEMA.cambiar"));
-["js/tema.js", "js/config.js", "tema.css"].forEach((f) => assert.ok(read("sw.js").includes(f), `${f} disponible sin conexión`));
-const tcss = read("tema.css"); assert.equal(tcss.split("{").length, tcss.split("}").length);
+["js/tema.js", "js/config.js", "css/tema.css"].forEach((f) => assert.ok(read("sw.js").includes(f), `${f} disponible sin conexión`));
+const tcss = read("css/tema.css"); assert.equal(tcss.split("{").length, tcss.split("}").length);
 t("index.html, navegación, ui.js y service worker conectados");
 console.log("\nTODO OK");

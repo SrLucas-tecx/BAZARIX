@@ -32,6 +32,15 @@ function files() {
   const add = (f) => { if (fs.existsSync(path.join(root, f))) out.push(f); };
   add("index.html");
   fs.readdirSync(root).filter((f) => f.endsWith(".css")).sort().forEach((f) => out.push(f));
+  const css = path.join(root, "css");
+  if (fs.existsSync(css)) {
+    const collectCss = (dir) => fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name)).forEach((entry) => {
+      const file = path.join(dir, entry.name);
+      if (entry.isDirectory()) collectCss(file);
+      else if (entry.isFile() && entry.name.endsWith(".css")) out.push(path.relative(root, file).split(path.sep).join("/"));
+    });
+    collectCss(css);
+  }
   const js = path.join(root, "js");
   if (fs.existsSync(js)) fs.readdirSync(js).filter((f) => f.endsWith(".js") && !SKIP_JS.has(f)).sort().forEach((f) => out.push(`js/${f}`));
   return out;

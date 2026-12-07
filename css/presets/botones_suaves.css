@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════
-   BAZARIX — botones.css · PRESET opcional (no está cargado): para usarlo agrega <link rel="stylesheet" href="presets/botones_suaves.css"> al final del <head>
+   BAZARIX — botones.css · PRESET opcional (no está cargado): para usarlo agrega <link rel="stylesheet" href="css/presets/botones_suaves.css"> al final del <head>
    Vuelve a los botones y colores suaves de antes (menos peso visual) conservando los iconos actuales.
    Solo toca: botones y etiquetas de las tarjetas (expositores, staff, extras, guardados) y la barra del plano.
    Para volver al estilo anterior basta quitar el <link> de este archivo en index.html.
