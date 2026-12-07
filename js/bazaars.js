@@ -463,18 +463,18 @@ function renderBazaresTabla() {
       ? `<img src="${bz.logoImage}" style="width:36px;height:36px;object-fit:cover;border-radius:8px;border:2px solid var(--color-border);">`
       : `<span style="font-size:1.4rem;">🎪</span>`;
     return `
-      <tr class="${isActive ? "active-bazaar-row" : ""}"${isActive && color ? ` style="--bz-color:${color}"` : ""}>
-        <td><div style="display:flex;align-items:center;gap:10px;">
+      <tr class="bazaar-row ${isActive ? "active-bazaar-row" : ""}"${isActive && color ? ` style="--bz-color:${color}"` : ""}>
+        <td class="bazaar-row-name"><div style="display:flex;align-items:center;gap:10px;">
           <div class="bazar-logo-mini">${logoHtml}</div>
           <div>
             ${color ? `<span class="bz-dot" style="background:${color}" title="Color del bazar"></span>` : ""}<strong>${escapeHTML(bz.name)}</strong>
             ${isActive ? `<span class="section-count" style="margin-left:6px;font-size:10px;">Activo</span>` : ""}
           </div>
         </div></td>
-        <td>${expCount} expositor${expCount !== 1 ? "es" : ""}</td>
-        <td>${paidCount}/${expCount} pagados</td>
-        <td>${invCount} invitado${invCount !== 1 ? "s" : ""}</td>
-        <td><div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <td data-label="Expositores">${expCount} expositor${expCount !== 1 ? "es" : ""}</td>
+        <td data-label="Pagos">${paidCount}/${expCount} pagados</td>
+        <td data-label="Invitados">${invCount} invitado${invCount !== 1 ? "s" : ""}</td>
+        <td data-label="Acciones"><div class="bazaar-row-actions">
           <button class="btn-secondary btn-sm" onclick="switchBazaarAndGo('${bz.id}')" title="Abrir el panel de este bazar">
             📂 Abrir
           </button>

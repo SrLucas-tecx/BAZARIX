@@ -1196,37 +1196,62 @@
           </div>
         </div>
 
-        <!-- Sprint 1: Resumen por categoría (antes vivía en Control de Pagos) -->
-        <div class="payments-table-wrap" style="margin-bottom:var(--space-5);">
-          <div style="padding:var(--space-4) var(--space-5);border-bottom:1px solid var(--color-border);">
-            <strong style="font-family:var(--font-display);font-size:var(--fs-md);">Ingresos por Categoría</strong>
-          </div>
-          <div id="resumen-categorias" style="padding:var(--space-2);overflow-x:auto;"></div>
-        </div>
-
         <div class="charts-grid">
-          <div class="chart-card">
-            <h3>Distribución por Categorías</h3>
-            <div class="chart-wrap"><canvas id="chart-categorias"></canvas></div>
-          </div>
-          <div class="chart-card">
-            <h3>Balance Global de Pagos</h3>
-            <div class="chart-wrap"><canvas id="chart-pagos"></canvas></div>
-          </div>
-          <!-- [NUEVO] Porcentaje de asistentes -->
-          <div class="chart-card">
-            <h3 id="chart-asistencia-title">Porcentaje de Asistencia</h3>
-            <div class="chart-wrap"><canvas id="chart-asistencia"></canvas></div>
-          </div>
-          <!-- [NUEVO] Porcentaje de confirmación -->
-          <div class="chart-card">
-            <h3 id="chart-confirmacion-title">Confirmación de Invitados</h3>
-            <div class="chart-wrap"><canvas id="chart-confirmacion"></canvas></div>
-          </div>
+          <article class="chart-card">
+            <div class="chart-card-heading">
+              <div><h3 id="chart-categorias-title">Expositores por categoría</h3><p>Las cinco principales y el resto agrupado.</p></div>
+              <button type="button" class="btn-secondary btn-sm chart-more-button" aria-haspopup="dialog" aria-controls="modal-chart-details" onclick="openChartDetails('categorias')">Ver más</button>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="chart-categorias" role="img" aria-label="Expositores agrupados por sus cinco categorías principales"></canvas>
+              <p id="chart-categorias-empty" class="chart-empty" hidden></p>
+            </div>
+          </article>
+          <article class="chart-card">
+            <div class="chart-card-heading">
+              <div><h3 id="chart-pagos-title">Balance de pagos</h3><p>Monto cobrado frente al pendiente.</p></div>
+              <button type="button" class="btn-secondary btn-sm chart-more-button" aria-haspopup="dialog" aria-controls="modal-chart-details" onclick="openChartDetails('pagos')">Ver más</button>
+            </div>
+            <div class="chart-payment-summary" aria-label="Resumen de cobros y pagos pendientes">
+              <div><span class="chart-payment-label"><i class="chart-payment-dot paid" aria-hidden="true"></i>Cobrado</span><strong id="chart-pagos-paid-amount">$0</strong><small id="chart-pagos-paid-share">0%</small></div>
+              <div><span class="chart-payment-label"><i class="chart-payment-dot pending" aria-hidden="true"></i>Pendiente</span><strong id="chart-pagos-pending-amount">$0</strong><small id="chart-pagos-pending-share">0%</small></div>
+            </div>
+            <div class="chart-wrap chart-wrap-payments">
+              <canvas id="chart-pagos" role="img" aria-label="Comparación del monto cobrado y pendiente"></canvas>
+              <p id="chart-pagos-empty" class="chart-empty" hidden></p>
+            </div>
+          </article>
+          <article class="chart-card chart-progress-card">
+            <div class="chart-card-heading">
+              <div><h3 id="chart-asistencia-title">Asistencia de invitados</h3><p>Invitados que ya asistieron.</p></div>
+              <button type="button" class="btn-secondary btn-sm chart-more-button" aria-haspopup="dialog" aria-controls="modal-chart-details" onclick="openChartDetails('asistencia')">Ver más</button>
+            </div>
+            <div class="chart-progress-overview"><strong id="chart-asistencia-value">0%</strong><span id="chart-asistencia-count">0 de 0 invitados</span></div>
+            <div id="chart-asistencia-track" class="chart-progress-track" role="progressbar" aria-label="Asistencia de invitados" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="chart-asistencia-bar" class="attendance"></span></div>
+            <p id="chart-asistencia-note" class="chart-progress-note">Aún no hay invitados registrados.</p>
+          </article>
+          <article class="chart-card chart-progress-card">
+            <div class="chart-card-heading">
+              <div><h3 id="chart-confirmacion-title">Confirmación de invitados</h3><p>Invitados que confirmaron.</p></div>
+              <button type="button" class="btn-secondary btn-sm chart-more-button" aria-haspopup="dialog" aria-controls="modal-chart-details" onclick="openChartDetails('confirmacion')">Ver más</button>
+            </div>
+            <div class="chart-progress-overview"><strong id="chart-confirmacion-value">0%</strong><span id="chart-confirmacion-count">0 de 0 invitados</span></div>
+            <div id="chart-confirmacion-track" class="chart-progress-track" role="progressbar" aria-label="Confirmación de invitados" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="chart-confirmacion-bar" class="confirmation"></span></div>
+            <p id="chart-confirmacion-note" class="chart-progress-note">Aún no hay invitados registrados.</p>
+          </article>
         </div>
       </section>
       <!-- / #SECCIÓN MÉTRICAS -->
 
+      <div id="modal-chart-details" class="modal-overlay chart-details-overlay">
+        <section class="modal-box modal-box-wide chart-details-modal" role="dialog" aria-modal="true" aria-labelledby="chart-details-title" aria-describedby="chart-details-content">
+          <div class="modal-header">
+            <h2 id="chart-details-title" class="modal-title">Detalle de gráfica</h2>
+            <button type="button" id="chart-details-close" class="modal-close" aria-label="Cerrar detalles de gráfica" onclick="closeChartDetails()">✕</button>
+          </div>
+          <div id="chart-details-content" class="modal-body chart-details-content"></div>
+        </section>
+      </div>
 
       <!-- # SECCIÓN: CONFIGURACIÓN (apariencia, interfaz, datos y equipo) -->
       <section id="sec-config" class="page-section">

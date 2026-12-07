@@ -42,6 +42,44 @@ html .fab-social-container { bottom: calc(var(--space-8) + env(safe-area-inset-b
   .section-header { gap: var(--space-3); }
   .section-header > .control-group-inline, .section-header > .bazaar-header-actions, .section-header > div[style*="display:flex"] { flex-wrap: wrap; }
 
+  /* En móvil, cada bazar se convierte en una tarjeta con datos etiquetados. */
+  #sec-bazares .section-header { align-items: flex-start; }
+  #sec-bazares .bazaar-header-actions { width: 100%; margin-left: 0; }
+  #sec-bazares .bazaar-header-actions > button { flex: 1 1 9rem; min-width: 0; font-size: var(--fs-sm); }
+  #sec-bazares .payments-table-wrap {
+    overflow: visible; border: 0; border-radius: 0; background: transparent; box-shadow: none;
+  }
+  #sec-bazares .payments-table { display: block; width: 100%; min-width: 0; }
+  #sec-bazares .payments-table thead {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+  #sec-bazares .payments-table tbody { display: grid; gap: var(--space-3); }
+  #sec-bazares .payments-table tr.bazaar-row {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2);
+    padding: var(--space-3); border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: var(--shadow-sm);
+  }
+  #sec-bazares .payments-table tr.bazaar-row td {
+    display: flex; min-width: 0; flex-direction: column; justify-content: center;
+    gap: 4px; padding: var(--space-2); border: 0; font-size: var(--fs-sm);
+    line-height: 1.35; overflow-wrap: anywhere;
+  }
+  #sec-bazares .payments-table tr.bazaar-row .bazaar-row-name {
+    grid-column: 1 / -1; padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--color-border);
+  }
+  #sec-bazares .bazaar-row-name strong { overflow-wrap: anywhere; }
+  #sec-bazares .payments-table tr.bazaar-row td[data-label]::before {
+    content: attr(data-label); color: var(--color-text-muted); font-size: var(--fs-xs);
+    font-weight: 800; letter-spacing: .03em; text-transform: uppercase;
+  }
+  #sec-bazares .payments-table tr.bazaar-row td[data-label="Acciones"] { grid-column: 1 / -1; }
+  #sec-bazares .bazaar-row-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+  #sec-bazares .bazaar-row-actions button { min-width: 0; width: 100%; padding-inline: var(--space-2); font-size: var(--fs-sm); }
+  #sec-bazares .payments-table tbody tr:not(.bazaar-row) { display: block; }
+  #sec-bazares .payments-table tbody tr:not(.bazaar-row) td { display: block; padding: var(--space-4); }
+
   /* 16 px en los campos: evita el zoom automático de iOS al enfocar */
   .form-input, .form-select, .form-textarea, .filter-select, .search-bar input, .nav-bazaar-select, .table-owner-picker { font-size: 16px; }
 
@@ -64,6 +102,11 @@ html .fab-social-container { bottom: calc(var(--space-8) + env(safe-area-inset-b
   /* Plano: panel lateral debajo, canvas a ancho completo */
   html .map-viewport { min-height: 320px; }
   .map-side-panel .chart-card { padding: var(--space-3); }
+}
+
+@media (max-width: 360px) {
+  #sec-bazares .payments-table tr.bazaar-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #sec-bazares .payments-table tr.bazaar-row td[data-label="Invitados"] { grid-column: 1 / -1; }
 }
 
 /* ── CELULAR CHICO: ventanas como hoja inferior ── */

@@ -204,7 +204,8 @@ function openModalCategoria(id = null, kind = null) {
   document.getElementById("form-categoria").reset();
   const found = id ? _findCatalogItem(id) : null;
   if (id && !found) return;
-  const currentKind = found ? found.kind : (kind || (categoriaManagementTab === "caracteristica" ? "caracteristica" : "categoria"));
+  let currentKind = found ? found.kind : kind;
+  if (!currentKind) currentKind = categoriaManagementTab === "caracteristica" ? "caracteristica" : "categoria";
   const text = CATALOG_TEXT[currentKind];
 
   document.getElementById("cat-id").value = found ? found.item.id : "";

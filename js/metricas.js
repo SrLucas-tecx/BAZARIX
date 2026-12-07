@@ -28,7 +28,6 @@ function calcResumenPorCategoria(bz = getActiveBazaar()) {
 
 /** Renderiza la sección de métricas (sec-estadisticas o el widget de finanzas) */
 function renderMetricasFinancieras() {
-  renderResumenCategorias();
   renderTicketPromedio();
   renderMetricasResumenGeneral();
 }
@@ -63,40 +62,37 @@ function renderMetricasResumenGeneral(bz = getActiveBazaar()) {
   set("metrica-confirmacion-pct", `${invitados.length ? Math.round((confirmados / invitados.length) * 100) : 0}%`);
 }
 
-function renderResumenCategorias() {
-  const container = document.getElementById("resumen-categorias");
-  if (!container) return;
-  const bz   = getActiveBazaar();
+function buildResumenCategoriasHTML(bz = getActiveBazaar()) {
   const rows  = calcResumenPorCategoria(bz);
 
   if (rows.length === 0) {
-    container.innerHTML = `<p style="font-size:var(--fs-xs);color:var(--color-text-muted);">Sin expositores registrados.</p>`;
-    return;
+    return `<p class="chart-detail-empty">Sin expositores con categoría registrada.</p>`;
   }
 
   const totalGlobal = rows.reduce((s, r) => s + r.total, 0);
 
-  container.innerHTML = `
+  return `
     <table class="category-summary-table">
       <thead>
         <tr style="background:var(--color-surface-alt);">
-          <th style="padding:8px 10px;text-align:left;font-weight:700;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:.05em;">Categoría</th>
-          <th style="padding:8px 10px;text-align:center;">Expositores</th>
-          <th style="padding:8px 10px;text-align:right;">Total</th>
-          <th style="padding:8px 10px;text-align:right;">Cobrado</th>
-          <th style="padding:8px 10px;text-align:right;">Pendiente</th>
-          <th style="padding:8px 10px;text-align:left;">%</th>
+          <th scope="col" style="padding:8px 10px;text-align:left;font-weight:700;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:.05em;">Categoría</th>
+          <th scope="col" style="padding:8px 10px;text-align:center;">Expositores</th>
+          <th scope="col" style="padding:8px 10px;text-align:right;">Total</th>
+          <th scope="col" style="padding:8px 10px;text-align:right;">Cobrado</th>
+          <th scope="col" style="padding:8px 10px;text-align:right;">Pendiente</th>
+          <th scope="col" style="padding:8px 10px;text-align:left;">% ingresos</th>
         </tr>
       </thead>
       <tbody>
         ${rows.map((r) => {
           const pct = totalGlobal > 0 ? Math.round((r.total / totalGlobal) * 100) : 0;
+          const color = /^#[\da-f]{6}$/i.test(r.cat.color) ? r.cat.color : "#0d9488";
           return `
             <tr style="border-top:1px solid var(--color-border);">
               <td style="padding:8px 10px;">
                 <span style="display:inline-flex;align-items:center;gap:6px;">
-                  <span style="width:10px;height:10px;border-radius:50%;background:${r.cat.color};display:inline-block;flex-shrink:0;"></span>
-                  <strong class="keep-emoji">${r.cat.emoji} ${escapeHTML(r.cat.nombre)}</strong>
+                  <span style="width:10px;height:10px;border-radius:50%;background:${color};display:inline-block;flex-shrink:0;"></span>
+                  <strong class="keep-emoji">${escapeHTML(`${r.cat.emoji || ""} ${r.cat.nombre}`)}</strong>
                 </span>
               </td>
               <td style="padding:8px 10px;text-align:center;">${r.count}</td>
@@ -106,7 +102,7 @@ function renderResumenCategorias() {
               <td style="padding:8px 10px;">
                 <div style="display:flex;align-items:center;gap:6px;">
                   <div style="flex:1;height:6px;background:var(--color-border);border-radius:3px;overflow:hidden;">
-                    <div style="width:${pct}%;height:100%;background:${r.cat.color};border-radius:3px;transition:width .3s;"></div>
+                    <div style="width:${pct}%;height:100%;background:${color};border-radius:3px;transition:width .3s;"></div>
                   </div>
                   <span style="font-weight:700;min-width:28px;">${pct}%</span>
                 </div>

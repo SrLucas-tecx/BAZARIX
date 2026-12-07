@@ -29,6 +29,7 @@ El cambio afecta únicamente los colores; no modifica las acciones ni los datos 
 - Se ajustó la fila de acciones para que los controles secundarios, incluido borrar, quepan juntos en una sola fila en tarjetas de ancho normal.
 - Se redujo un poco más el ancho del botón de pago.
 - El botón de pago mantiene el mismo tamaño en los estados “Marcar Pagado” y “Marcar Pendiente”.
+- En celular, «Mis Bazares» muestra cada bazar como una tarjeta compacta con datos etiquetados y acciones en dos columnas.
 
 ## Correcciones de análisis y accesibilidad
 
@@ -37,9 +38,17 @@ El cambio afecta únicamente los colores; no modifica las acciones ni los datos 
 - Se reemplazaron transiciones genéricas y simplificaron expresiones de configuración y conversión de color.
 - Las pruebas aíslan el código local en un contexto de VM; los valores evaluados son fixtures y expresiones controladas del propio test.
 
+## Rediseño de métricas y gráficas
+
+- Se reorganizó el resumen de métricas en cuatro tarjetas: categorías, pagos, asistencia y confirmaciones.
+- Las categorías muestran barras horizontales para las cinco más frecuentes y agrupan las restantes; los pagos comparan importes cobrados y pendientes.
+- Se trasladó el desglose financiero por categoría a un modal «Ver más», con cierre por Escape o clic en el fondo y restauración del foco.
+- El modal escapa los nombres de categorías; las tarjetas de asistencia y confirmación muestran porcentajes, cantidades y estados vacíos accesibles.
+
 ## Validación
 
+- `node test/test_graficas.js`
 - `node test/test_tema.js`
+- `node test/test_vistas.js`
 - `node test/test_publicacion.js`
 - `node test/test_iconos.js`
-- `node test/test_vistas.js`

@@ -49,7 +49,7 @@ const protegidos = [
   ["js/categorias.js", 'catalog-card-emoji keep-emoji'], ["js/categorias.js", 'filter-chip keep-emoji'],
   ["js/expositores.js", 'card-category keep-emoji'], ["js/expositores.js", '<td class="keep-emoji">${escapeHTML(catName)}'],
   ["js/plantillas.js", 'card-category keep-emoji'], ["js/plantillas.js", '<small class="keep-emoji">'],
-  ["js/metricas.js", '<strong class="keep-emoji">${r.cat.emoji}'], ["js/modales.js", '<span class="keep-emoji">${escapeHTML(c.emoji)}'],
+  ["js/metricas.js", '<strong class="keep-emoji">${escapeHTML'], ["js/modales.js", '<span class="keep-emoji">${escapeHTML(c.emoji)}'],
   ["index.html", 'id="modal-caracteristicas-list" class="subcategory-popup-list keep-emoji"'], ["index.html", 'class="emoji-picker keep-emoji" id="emoji-picker"'],
   ["js/pdf.js", 'data-keep-emoji'], ["js/eventos.js", 'data-keep-emoji'],
 ];

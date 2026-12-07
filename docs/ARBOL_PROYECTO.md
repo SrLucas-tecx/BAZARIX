@@ -87,6 +87,7 @@ BAZARIX/
 │   ├── test_publicacion.js
 │   ├── test_storage.js
 │   ├── test_sync.js
+│   ├── test_graficas.js
 │   ├── test_tema.js
 │   └── test_vistas.js
 ├── docs/
