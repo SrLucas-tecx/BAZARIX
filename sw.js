@@ -1,7 +1,7 @@
 /* BAZARIX — sw.js (Sprint 6): la app abre sin conexión.
    Red primero, caché de respaldo: así una versión nueva siempre se ve de inmediato si hay internet.
    NO toca las peticiones a Google Apps Script (la sincronización va directo, sin caché). */
-const VERSION = "bazarix-v6-16";
+const VERSION = "bazarix-v6-19";
 const SHELL = [
   "./", "index.html", "manifest.webmanifest", "BAZARIX-svg.svg",
   "css/Styles.css", "css/plano.css", "css/responsive.css", "css/permisos.css", "css/admin.css", "css/iconos.css", "css/vistas.css", "css/tema.css", "css/tailwind.css",

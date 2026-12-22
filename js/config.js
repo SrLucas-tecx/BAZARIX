@@ -26,6 +26,7 @@ function renderConfig() {
   else content = _cfgDatos();
   box.innerHTML = `<div class="cfg-tabs" role="tablist" aria-label="Configuración">${tabs}</div>${content}`;
   _cfgActualizarCodigosTonos();
+  if (tab === "datos") _cfgActualizarUsoAlmacenamiento();
 }
 function cfgSetTab(tab) { _cfg.tab = tab; renderConfig(); }
 
@@ -189,6 +190,13 @@ function _cfgDatos() {
       <h3>Almacenamiento</h3>
       ${_cfgSeg([["local", "💻 Local"], ["team", "👥 Equipo"]], modo, "setStorageMode")}
       <p class="form-hint">${modo === "team" ? "Equipo: tus cambios se sincronizan con la hoja de Google de tu grupo." : "Local: tus datos viven solo en este navegador."}</p>
+      <div class="cfg-storage-usage">
+        <div class="cfg-storage-usage-heading"><strong>Espacio usado por BAZARIX</strong><span id="cfg-storage-usage-text" aria-live="polite">Calculando…</span></div>
+        <div id="cfg-storage-meter" class="cfg-storage-meter" role="meter" aria-label="Uso del almacenamiento de BAZARIX" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
+          <span id="cfg-storage-meter-fill"></span>
+        </div>
+        <p class="form-hint">Estimación del almacenamiento de BAZARIX en este navegador; no representa el espacio total del disco de la PC.</p>
+      </div>
       ${modo === "team" ? `<div class="cfg-actions">${btn("🔄 Sincronizar ahora", "syncNowTeam()")}${btn("⚙️ Conexión…", "openTeamConfig()")}${btn("👥 Miembros y roles…", "openEquipo()", !hayBazar && !teamIsOwner())}${btn("🛡️ Administración", "switchTab('admin')")}</div>` : ""}
     </div>
     <div class="chart-card cfg-card">
@@ -204,6 +212,44 @@ function _cfgDatos() {
       <p class="form-hint" style="margin-top:0;">Qué datos se guardan, dónde y quién puede verlos.</p>
       <div class="cfg-actions">${btn("🔒 Aviso de privacidad", "openPrivacidad()")}</div>
     </div>`;
+}
+
+function _cfgFormatoBytes(bytes) {
+  const value = Number(bytes);
+  if (!Number.isFinite(value) || value < 0) return "—";
+  if (value < 1024) return `${Math.round(value)} B`;
+  const units = ["KB", "MB", "GB", "TB"];
+  const unitIndex = Math.min(units.length - 1, Math.floor(Math.log(value) / Math.log(1024)) - 1);
+  const amount = value / (1024 ** (unitIndex + 1));
+  return `${amount.toLocaleString("es-MX", { maximumFractionDigits: 1 })} ${units[unitIndex]}`;
+}
+
+async function _cfgActualizarUsoAlmacenamiento() {
+  const text = document.getElementById("cfg-storage-usage-text");
+  const meter = document.getElementById("cfg-storage-meter");
+  const fill = document.getElementById("cfg-storage-meter-fill");
+  if (!text || !meter || !fill) return;
+  if (typeof navigator === "undefined" || typeof navigator.storage?.estimate !== "function") {
+    text.textContent = "Medición no disponible en este navegador.";
+    return;
+  }
+  try {
+    const { usage, quota } = await navigator.storage.estimate();
+    if (!Number.isFinite(usage) || !Number.isFinite(quota) || quota <= 0) {
+      throw new Error("El navegador no proporcionó un uso o límite válido.");
+    }
+    const percent = Math.min(100, Math.max(0, (usage / quota) * 100));
+    const rounded = percent.toFixed(1);
+    text.textContent = `${_cfgFormatoBytes(usage)} de ${_cfgFormatoBytes(quota)} (${rounded}%)`;
+    meter.setAttribute("aria-valuenow", rounded);
+    meter.setAttribute("aria-valuetext", `${_cfgFormatoBytes(usage)} usados de ${_cfgFormatoBytes(quota)}`);
+    fill.style.width = `${percent}%`;
+    meter.hidden = false;
+  } catch (error) {
+    console.error("No se pudo medir el almacenamiento de BAZARIX:", error);
+    text.textContent = "No se pudo medir el almacenamiento.";
+    meter.hidden = true;
+  }
 }
 
 if (typeof module !== "undefined") module.exports = { renderConfig };

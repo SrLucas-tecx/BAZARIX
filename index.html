@@ -536,13 +536,16 @@
           </div>
 
           <!-- Grupo: Imagen de fondo -->
-          <div class="canvas-toolbar-group" data-rt="imagen">
+          <div class="canvas-toolbar-group image-drop-target" data-rt="imagen"
+               ondragover="handleImageDragOver(event)" ondragleave="handleImageDragLeave(event)"
+               ondrop="handleImageDrop(event, handleFloorPlanUpload)">
             <span class="canvas-toolbar-label group-title">Imagen de fondo</span>
             <input type="file" id="floor-plan-upload" accept="image/*" style="display:none;"
                    onchange="handleFloorPlanUpload(event)">
                <div class="image-controls-row group-actions">
             <button class="btn-secondary btn-sm"
                onclick="document.getElementById('floor-plan-upload').click()"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></svg> Cargar</button>
+            <span class="image-drop-hint">o arrastra aquí</span>
             <label class="form-label" style="margin:0;white-space:nowrap;">Opac:</label>
             <input type="range" id="floor-plan-opacity" min="0" max="100" step="5" style="width:80px;"
               oninput="updateFloorPlanOpacity(this.value)">
@@ -1383,12 +1386,14 @@
       <div class="modal-body">
         <div class="form-group" id="exp-photo-group">
           <label class="form-label" for="exp-foto-file">Foto de Perfil / Logotipo</label>
-          <div class="avatar-upload-area"
+          <div class="avatar-upload-area image-drop-target"
                role="button" tabindex="0" aria-label="Seleccionar foto de perfil o logotipo"
                onclick="document.getElementById('exp-foto-file').click()"
-               onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();document.getElementById('exp-foto-file').click();}">
+               onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();document.getElementById('exp-foto-file').click();}"
+               ondragover="handleImageDragOver(event)" ondragleave="handleImageDragLeave(event)"
+               ondrop="handleImageDrop(event, handleFotoUpload)">
             <div class="avatar-preview-lg" id="avatar-preview-box">📷</div>
-            <div class="avatar-upload-hint">Clic aquí para seleccionar imagen</div>
+            <div class="avatar-upload-hint">Clic o arrastra una imagen aquí</div>
             <input type="file" id="exp-foto-file" accept="image/*"
                    style="display:none" onchange="handleFotoUpload(event)">
           </div>
@@ -1503,7 +1508,7 @@
               </label>
               <span class="exp-color-note">Usar color propio <small>(si no, se usa el de su categoría)</small></span>
               <div id="exp-color-swatches" class="exp-color-swatches" hidden></div>
-              <input type="color" id="exp-color" class="exp-color-input" value="#8b5cf6" title="Otro color" aria-label="Otro color en el plano" oninput="renderExpositorColorSwatches()" hidden>
+              <input type="color" id="exp-color" class="exp-color-input" value="#0d9488" title="Otro color" aria-label="Otro color en el plano" oninput="pickExpositorColor(this.value)" hidden>
             </div>
           </div>
 
@@ -2355,11 +2360,13 @@
     <div class="modal-body">
       <input type="hidden" id="logo-bazar-id">
       <input type="hidden" id="logo-base64">
-      <div class="avatar-upload-area"
-           onclick="document.getElementById('logo-file-input').click()" style="height:160px;">
+      <div class="avatar-upload-area image-drop-target"
+           onclick="document.getElementById('logo-file-input').click()" style="height:160px;"
+           ondragover="handleImageDragOver(event)" ondragleave="handleImageDragLeave(event)"
+           ondrop="handleImageDrop(event, handleLogoUpload)">
         <div class="avatar-preview-lg" id="logo-preview-box"
              style="width:100px;height:100px;font-size:2.5rem;border-radius:12px;">🎪</div>
-        <div class="avatar-upload-hint">Clic para seleccionar imagen (JPG, PNG, WebP)</div>
+        <div class="avatar-upload-hint">Clic o arrastra imagen (JPG, PNG, WebP)</div>
         <input type="file" id="logo-file-input" accept="image/*" style="display:none"
                onchange="handleLogoUpload(event)">
       </div>

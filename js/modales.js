@@ -181,6 +181,7 @@ function renderExpositorWizardSummary() {
 function openModalExpositor(id = null, categoryId = null) {
   const form = document.getElementById("form-expositor");
   form.reset();
+  loadLastExpositorColor();
   populateCategoriaSelect();
   document.getElementById("exp-id").value           = "";
   document.getElementById("exp-foto-base64").value  = "";
@@ -579,23 +580,56 @@ function updateExpositorMesaTipo(fromUser = false) {
   applySuggestedBaseCost(fromUser);
 }
 
-const EXP_PLANO_COLORS = ["#ef4444", "#f97316", "#eab308", "#22c55e", "#0d9488", "#06b6d4", "#3b82f6", "#8b5cf6", "#ec4899", "#64748b"];
+const EXP_PLANO_COLOR_KEY = "BAZARIX_EXP_COLOR_LAST";
 
-/** Paleta compacta del color en el plano; el valor real vive en #exp-color (selector libre pequeño). */
+function getExpositorPlaneColors() {
+  const current = TEMA.actual || {};
+  const principal = TEMA.esHex(current.principal) ? current.principal : TEMA.ORIGINAL.principal;
+  const resaltado = TEMA.esHex(current.resaltado) ? current.resaltado : TEMA.ORIGINAL.resaltado;
+  const channels = (hex) => [1, 3, 5].map((index) => Number.parseInt(hex.slice(index, index + 2), 16));
+  const start = channels(principal), end = channels(resaltado);
+  return Array.from({ length: 10 }, (_, index) => {
+    const ratio = index / 9;
+    return `#${start.map((channel, i) => Math.round(channel + (end[i] - channel) * ratio).toString(16).padStart(2, "0")).join("")}`;
+  });
+}
+
+function getLastExpositorColor() {
+  try {
+    const color = localStorage.getItem(EXP_PLANO_COLOR_KEY);
+    return TEMA.esHex(color) ? color.toLowerCase() : "";
+  } catch (error) {
+    console.warn("No se pudo leer el último color del expositor:", error);
+    return "";
+  }
+}
+
+function loadLastExpositorColor() {
+  const input = document.getElementById("exp-color");
+  if (!input) return;
+  input.value = getLastExpositorColor() || TEMA.actual.principal || getExpositorPlaneColors()[0];
+}
+
+/** Diez tonos entre los colores principal y de resaltado del tema activo. */
 function renderExpositorColorSwatches() {
   const box = document.getElementById("exp-color-swatches");
   const input = document.getElementById("exp-color");
   if (!box || !input) return;
   const actual = String(input.value || "").toLowerCase();
-  box.innerHTML = EXP_PLANO_COLORS.map((hex) =>
+  box.innerHTML = getExpositorPlaneColors().map((hex) =>
     `<button type="button" class="color-swatch ${hex === actual ? "is-selected" : ""}" style="background:${hex}"
       onclick="pickExpositorColor('${hex}')" aria-label="Color ${hex}" aria-pressed="${hex === actual}" title="${hex}"></button>`).join("");
 }
 
 function pickExpositorColor(hex) {
   const input = document.getElementById("exp-color");
-  if (!input) return;
-  input.value = hex;
+  if (!input || !TEMA.esHex(hex)) return;
+  input.value = hex.toLowerCase();
+  try {
+    localStorage.setItem(EXP_PLANO_COLOR_KEY, input.value);
+  } catch (error) {
+    console.warn("No se pudo guardar el último color del expositor:", error);
+  }
   renderExpositorColorSwatches();
   syncExpositorFormData();
 }
@@ -714,6 +748,33 @@ function updateExpositorCaracteristicas() {
   if (hint) hint.textContent = !boxes.length ? ""
     : count ? `${count} seleccionada(s). En la tarjeta se muestran 2 y el resto en "Ver todas".`
     : "Elige una o más características.";
+}
+
+function handleImageDragOver(event) {
+  event.preventDefault();
+  event.currentTarget.classList.add("is-dragover");
+  if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
+}
+
+function handleImageDragLeave(event) {
+  const zone = event.currentTarget;
+  if (zone.contains?.(event.relatedTarget)) return;
+  zone.classList.remove("is-dragover");
+}
+
+function handleImageDrop(event, uploadHandler) {
+  event.preventDefault();
+  event.stopPropagation();
+  event.currentTarget.classList.remove("is-dragover");
+  const file = event.dataTransfer?.files?.[0];
+  if (!file) return;
+  const isImage = String(file.type || "").startsWith("image/")
+    || /\.(apng|avif|gif|jpe?g|png|svg|webp)$/i.test(String(file.name || ""));
+  if (!isImage) {
+    showToast("Suelta un archivo de imagen válido.", "error");
+    return;
+  }
+  uploadHandler({ target: { files: [file] } });
 }
 
 function handleFotoUpload(e) {

@@ -907,6 +907,8 @@ body.dark .switch input:not(:checked)+.slider{background:#28454a;border-color:#7
   position:relative;overflow:hidden;
 }
 .avatar-upload-area:hover{border-color:var(--color-accent);background:var(--color-accent-soft)}
+.image-drop-target.is-dragover{border-color:var(--color-accent);background:var(--color-accent-soft);box-shadow:0 0 0 3px color-mix(in srgb,var(--color-accent) 22%,transparent)}
+.image-drop-hint{font-size:var(--fs-xs);color:var(--color-text-muted);white-space:nowrap}
 .avatar-preview-lg{
   width:80px;height:80px;border-radius:50%;
   object-fit:cover;border:3px solid var(--color-border);

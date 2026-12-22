@@ -46,4 +46,10 @@ html[data-densidad="compacta"] .payments-table td, html[data-densidad="compacta"
 .cfg-tono { min-height: 4.2rem; padding: var(--space-2); display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: .2rem; font-size: var(--fs-xs); font-weight: 700; line-height: 1.2;
   border: 1px solid var(--color-border); border-radius: var(--radius-md); }
 .cfg-tono-code { font-size: .65rem; font-weight: 600; line-height: 1; opacity: .85; }
+.cfg-storage-usage { display: grid; gap: var(--space-2); margin-top: var(--space-4); }
+.cfg-storage-usage-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-3); font-size: var(--fs-sm); }
+.cfg-storage-usage-heading span { color: var(--color-accent); font-variant-numeric: tabular-nums; font-weight: 800; }
+.cfg-storage-meter { height: 10px; overflow: hidden; border: 1px solid var(--color-border); border-radius: var(--radius-full); background: var(--color-surface-alt); }
+.cfg-storage-meter[hidden] { display: none; }
+.cfg-storage-meter > span { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--color-accent); transition: width .25s ease; }
 .cfg-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
