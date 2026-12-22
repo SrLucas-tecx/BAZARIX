@@ -138,6 +138,7 @@ html .ribbon .group-title { text-align: center; opacity: .85; }
 html .ribbon .group-actions, html .ribbon .canvas-toolbar-group-actions { justify-content: center; }
 html .ribbon.row-green-card > .canvas-toolbar-group[data-rt="imagen"]:nth-child(n) { flex: 1 1 auto; }
 .ribbon[data-tab="plano"] > .canvas-toolbar-group:not([data-rt="plano"]),
+.ribbon[data-tab="mesas"] > .canvas-toolbar-group:not([data-rt="mesas"]),
 .ribbon[data-tab="vista"] > .canvas-toolbar-group:not([data-rt="vista"]),
 .ribbon[data-tab="imagen"] > .canvas-toolbar-group:not([data-rt="imagen"]),
 .ribbon[data-tab="archivo"] > .canvas-toolbar-group:not([data-rt="archivo"]){display:none}
@@ -338,6 +339,63 @@ html .ribbon .canvas-toolbar-group[data-rt="plano"] :is(.canvas-mode-btn, .btn-p
 }
 html .ribbon .canvas-toolbar-group[data-rt="plano"] .ico { width: 1.3rem; height: 1.3rem; }
 
+.category-assignment-summary-dialog { width: min(720px, 92vw); }
+.category-assignment-summary-filter {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center;
+  gap: var(--space-3); padding: var(--space-4) var(--space-6) 0;
+}
+.category-assignment-summary-filter label { color: var(--color-text-muted); font-size: var(--fs-sm); font-weight: 700; }
+.category-assignment-summary-filter select { width: 100%; min-width: 0; }
+.category-assignment-summary-totals {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3); padding: var(--space-4) var(--space-6);
+}
+.category-assignment-summary-stat {
+  display: flex; flex-direction: column; gap: var(--space-1); min-width: 0;
+  padding: var(--space-3); background: var(--color-surface-alt);
+  border: 1px solid var(--color-border); border-radius: var(--radius-md);
+}
+.category-assignment-summary-stat span { color: var(--color-text-muted); font-size: var(--fs-xs); font-weight: 700; }
+.category-assignment-summary-stat strong { color: var(--color-text); font-size: var(--fs-md); font-variant-numeric: tabular-nums; }
+.category-assignment-summary-list {
+  display: flex; flex: 1; flex-direction: column; gap: var(--space-2); min-height: 0;
+  overflow-y: auto; padding: 0 var(--space-6) var(--space-5);
+}
+.category-assignment-summary-row {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-4);
+  padding: var(--space-3) var(--space-4); background: var(--color-surface-alt);
+  border: 1px solid var(--color-border); border-radius: var(--radius-md);
+}
+.category-assignment-summary-details,
+.category-assignment-summary-status { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.category-assignment-summary-details strong { overflow-wrap: anywhere; font-size: var(--fs-sm); }
+.category-assignment-summary-details .category-assignment-summary-category {
+  color: var(--color-accent); font-size: var(--fs-xs); font-weight: 700;
+}
+.category-assignment-summary-details span,
+.category-assignment-summary-status span { color: var(--color-text-muted); font-size: var(--fs-xs); }
+.category-assignment-summary-status { flex: 0 0 auto; align-items: flex-end; text-align: right; }
+.category-assignment-summary-status strong { font-size: var(--fs-xs); }
+.category-assignment-summary-status .is-pending { color: #b45309; }
+.category-assignment-summary-status .is-over { color: #b91c1c; }
+.category-assignment-summary-status .is-complete { color: #047857; }
+body.dark .category-assignment-summary-status .is-pending { color: #fcd34d; }
+body.dark .category-assignment-summary-status .is-over { color: #fca5a5; }
+body.dark .category-assignment-summary-status .is-complete { color: #6ee7b7; }
+@media (max-width: 520px) {
+  .category-assignment-summary-filter { grid-template-columns: 1fr; padding-inline: var(--space-4); }
+  .category-assignment-summary-totals { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-inline: var(--space-4); }
+  .category-assignment-summary-stat:last-child { grid-column: 1 / -1; }
+  .category-assignment-summary-list { padding-inline: var(--space-4); }
+  .category-assignment-summary-row { align-items: flex-start; flex-direction: column; gap: var(--space-2); }
+  .category-assignment-summary-status { align-items: flex-start; text-align: left; }
+}
+#grupo-asignar #sel-asignar,
+#grupo-asignar #sel-resumen { min-height: 2.5rem; justify-content: center; }
+#grupo-asignar #sel-asignar { min-width: 10rem; }
+#grupo-asignar #sel-resumen { min-width: 6.5rem; }
+.assignment-button-label { display: inline-flex; align-items: center; justify-content: center; line-height: 1.2; white-space: nowrap; }
+
 /* ═══ PANEL DEL BAZAR: cabecera, KPIs y seguimiento operativo ═══ */
 .panel-event-header {
   display: flex; align-items: flex-start; justify-content: space-between;
@@ -427,6 +485,35 @@ body.dark .panel-checklist-row.panel-checklist-overdue .panel-checklist-copy, bo
 .panel-progress-item { display: flex; flex-direction: column; gap: var(--space-2); }
 .panel-progress-heading { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); color: var(--color-text); font-size: var(--fs-sm); }
 .panel-progress-heading strong { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.plano-map-search-button {
+  position: absolute;
+  z-index: 5;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: min(230px, 55%);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text-muted);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font: 600 var(--fs-sm) var(--font-body);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+}
+.plano-map-search-button:hover,
+.plano-map-search-button:focus-visible {
+  color: var(--color-text);
+  border-color: var(--color-accent);
+  outline: none;
+}
+.plano-map-search-button svg { width: 18px; height: 18px; flex: none; color: var(--color-accent); }
 .panel-progress-heading strong span { color: var(--color-text-muted); font-weight: 600; }
 .panel-progress-track { height: .6rem; overflow: hidden; border-radius: var(--radius-full); background: var(--color-surface-alt); }
 .panel-progress-fill { display: block; height: 100%; border-radius: inherit; background: var(--color-accent); transition: width .3s ease; }
@@ -483,10 +570,11 @@ body.dark .panel-progress-item:nth-child(3) .panel-progress-fill { background: #
 
 .exp-card .card-actions { margin-top: auto; flex-direction: column; align-items: stretch; gap: var(--space-2); }
 .card-actions-main, .card-actions-tools { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.card-actions-main .btn-pay-toggle { flex: 1 1 8rem; min-width: 11rem; min-height: 2.4rem; margin-right: 12px; white-space: nowrap; }
-.card-actions-main .btn-secondary { flex: 0 0 auto; min-height: 2.4rem; }
-.card-actions-tools .btn-recibo { flex: 1 1 6rem; }
-.card-actions-tools { flex-wrap: nowrap; gap: var(--space-1); }
+.card-actions-main { display: grid; grid-template-columns: minmax(0, 1fr) repeat(2, 2.75rem); }
+.card-actions-main .btn-pay-toggle { min-width: 0; min-height: 2.4rem; padding-inline: var(--space-2); white-space: nowrap; }
+.card-actions-main .btn-secondary { width: 100%; min-width: 0; min-height: 2.4rem; padding-inline: var(--space-1); }
+.card-actions-tools { display: grid; grid-template-columns: minmax(6rem, 1fr) 5.5rem minmax(6.5rem, 1fr) 2.75rem; gap: var(--space-1); }
+.card-actions-tools > button { width: 100%; min-width: 0; }
 .exp-card .card-actions .btn-sm {
   display: inline-flex; align-items: center; justify-content: center; gap: .35rem;
   min-height: 2.2rem; padding: var(--space-1) var(--space-3);
@@ -496,8 +584,11 @@ body.dark .panel-progress-item:nth-child(3) .panel-progress-fill { background: #
 @container expcard (max-width: 17rem) {
   .exp-card .card-meta { grid-template-columns: 1fr; }
   .exp-card .card-top { flex-direction: column; align-items: flex-start; }
-  .card-actions-tools { flex-wrap: wrap; gap: var(--space-2); }
-  .card-actions-tools > * { flex: 1 1 100%; }
+  .card-actions-main { grid-template-columns: minmax(0, 1fr) repeat(2, 2.5rem); }
+  .card-actions-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .card-actions-tools .btn-recibo,
+  .card-actions-tools button[onclick^="toggleExpositorBan"] { grid-column: span 1; }
+  .card-actions-tools > button { width: 100%; }
 }
 
 /* ═══ COSTOS: precio conjunto de mobiliario ═══ */
@@ -662,6 +753,17 @@ html .bazaar-home-card.active .bazaar-home-emoji { background: color-mix(in srgb
 .exp-color-swatches .color-swatch { flex: 0 0 1.7rem; width: 1.7rem; height: 1.7rem; min-height: 0; border-width: 2px; }
 .exp-color-input { width: 1.9rem; height: 1.9rem; padding: 0; border: 2px dashed var(--color-border); border-radius: 50%; background: transparent; cursor: pointer; overflow: hidden; }
 .exp-picker-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin-bottom: var(--space-2); }
+.exp-table-picker-headline { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+.exp-table-assignment-switch { margin: 0; gap: var(--space-2); padding: 6px 10px; }
+.exp-table-assignment-switch .switch-label { font-size: var(--fs-xs); }
+#exp-table-assignment-content.is-visible { animation: expTablePickerReveal .2s ease both; }
+@keyframes expTablePickerReveal {
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #exp-table-assignment-content.is-visible { animation: none; }
+}
 .exp-picker-head .form-label, .exp-picker-head .check-inline { margin: 0; }
 #exp-ubicacion.exp-table-picker { min-height: 5rem; max-height: 15rem; align-content: start; }
 

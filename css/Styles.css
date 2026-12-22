@@ -551,7 +551,6 @@ a{color:inherit;text-decoration:none}
 }
 .custom-metrics-fields{border-top:1px solid var(--color-border);padding-top:var(--space-4)}
 .custom-metrics-input-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:var(--space-3)}
-.rotation-controls{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:var(--space-2);align-items:center}
 .rotation-button{
   width:44px;height:42px;border-radius:var(--radius-md);
   background:var(--color-accent-soft);color:var(--color-accent);
@@ -848,6 +847,18 @@ body.dark #bazaar-canvas{
 .table-owner-picker-color{width:18px;height:18px;flex:0 0 18px;border:2px solid var(--color-surface);border-radius:50%;box-shadow:0 0 0 1px var(--color-border)}
 .table-owner-picker-option.is-unassigned{border-style:dashed}
 .table-owner-picker-empty{padding:var(--space-5) 0;color:var(--color-text-muted);font-size:var(--fs-sm);text-align:center}
+
+.category-picker-button {
+  width: auto;
+  min-width: 120px;
+  max-width: 180px;
+  min-height: 34px;
+  padding: 0 var(--space-3);
+  font-size: var(--fs-xs);
+}
+.category-picker-button .table-owner-picker-value {
+  min-width: 0;
+}
 .form-switch{
   display:flex;align-items:center;gap:var(--space-3);
   background:var(--color-surface-alt);
@@ -939,10 +950,12 @@ body.dark .exp-payment-paid-badge{border-color:#34d399;background:#064e3b;color:
 .exp-wizard-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-2);margin:0 0 var(--space-5);padding:0;list-style:none}
 .exp-wizard-step{position:relative;display:flex;min-width:0;flex-direction:column;align-items:center;gap:var(--space-1);color:var(--color-text-muted);text-align:center}
 .exp-wizard-step:not(:last-child)::after{position:absolute;top:15px;left:calc(50% + 20px);width:calc(100% - 40px);height:2px;background:var(--color-border);content:""}
-.exp-wizard-step > span{z-index:1;display:grid;width:32px;height:32px;place-items:center;border:2px solid var(--color-border);border-radius:var(--radius-full);background:var(--color-surface);font-size:var(--fs-sm);font-weight:800}
+.exp-wizard-step-number{z-index:1;display:grid;width:32px;height:32px;place-items:center;padding:0;border:2px solid var(--color-border);border-radius:var(--radius-full);background:var(--color-surface);color:var(--color-text-muted);font:800 var(--fs-sm) var(--font-body);cursor:pointer}
+.exp-wizard-step-number:hover{border-color:var(--color-accent);background:var(--color-surface);color:var(--color-accent)}
+.exp-wizard-step-number:focus-visible{outline:2px solid var(--color-accent);outline-offset:3px}
 .exp-wizard-step small{font-size:var(--fs-xs);font-weight:700}
 .exp-wizard-step.is-current{color:var(--color-accent)}
-.exp-wizard-step.is-current > span,.exp-wizard-step.is-complete > span{border-color:var(--color-accent);background:var(--color-accent);color:#fff}
+.exp-wizard-step.is-current > .exp-wizard-step-number,.exp-wizard-step.is-complete > .exp-wizard-step-number{border-color:var(--color-accent);background:var(--color-accent);color:#fff}
 .exp-wizard-step.is-complete::after{background:var(--color-accent)}
 .exp-wizard-title{margin:0 0 var(--space-4);font-family:var(--font-display);font-size:var(--fs-md);font-weight:800;color:var(--color-text)}
 .exp-wizard-title:focus{outline:none}
@@ -955,7 +968,11 @@ body.dark .exp-payment-paid-badge{border-color:#34d399;background:#064e3b;color:
 .exp-wizard-summary > div:last-child strong{color:var(--color-accent);font-size:var(--fs-md)}
 .exp-wizard-footer{justify-content:space-between}
 .exp-wizard-footer [hidden]{display:none}
-#exp-wizard-previous{margin-right:auto}
+.exp-wizard-footer button{min-height:44px}
+.exp-wizard-footer #exp-wizard-cancel{order:2;flex:1 1 0;max-width:none}
+.exp-wizard-footer #exp-wizard-previous,
+.exp-wizard-footer #exp-wizard-next,
+.exp-wizard-footer #exp-wizard-submit{order:1;flex:1 1 0;max-width:none}
 @media (max-width: 560px){
   .exp-wizard-steps{gap:2px}
   .exp-wizard-step small{font-size:.62rem}
@@ -963,7 +980,10 @@ body.dark .exp-payment-paid-badge{border-color:#34d399;background:#064e3b;color:
   .exp-wizard-summary{grid-template-columns:1fr}
   .exp-wizard-footer{flex-wrap:wrap}
   .exp-wizard-footer button{flex:1 1 auto}
-  #exp-wizard-previous{margin-right:0}
+  .exp-wizard-footer #exp-wizard-cancel,
+  .exp-wizard-footer #exp-wizard-previous,
+  .exp-wizard-footer #exp-wizard-next,
+  .exp-wizard-footer #exp-wizard-submit{flex:1 1 100%;max-width:none}
 }
 
 /* ─── CATEGORÍAS COLOR PILLS ─── */
@@ -1492,6 +1512,9 @@ body.dark .exp-payment-paid-badge{border-color:#34d399;background:#064e3b;color:
   transition:background var(--transition);
 }
 .map-zoom-float button:hover{background:rgba(255,255,255,.15)}
+.map-zoom-float button:focus-visible{outline:2px solid #fff;outline-offset:1px}
+.map-zoom-float button:disabled{opacity:.35;cursor:not-allowed}
+.map-zoom-float button.active{background:rgba(13,148,136,.75)}
 .map-zoom-float button:nth-child(2){border-top:1px solid rgba(255,255,255,.15);border-bottom:1px solid rgba(255,255,255,.15);font-size:12px}
 
 @media (max-width: 768px){

@@ -26,6 +26,7 @@ class BazaarCanvasManager {
     // ── MODO ACTIVO ──
     this.mode = "select"; // "select" | "imgEdit" | "zone"
     this.snapTables = true;
+    this.zoomLocked = false;
     this.showLegend = true;
     this.showTables = true;
     this.showZones = true;
@@ -546,6 +547,44 @@ class BazaarCanvasManager {
     if (this.canvas && this.mode !== "imgEdit") this.canvas.style.cursor = "grab";
   }
 
+  // NO QUITAR: conserva el ajuste de las mesas al arrastrarlas.
+  snapDraggedTable(table = this.draggedTable, movingIds = new Set([table?.id])) {
+    if (!this.snapTables || !table) return { x: 0, y: 0 };
+    const others = getActiveTables(this.getCurrentBazaar()).filter((item) => !movingIds.has(item.id));
+    const threshold = 10 / this.scale;
+    const originalX = table.x;
+    const originalY = table.y;
+    let bestX = { value: originalX, distance: threshold + 1 };
+    let bestY = { value: originalY, distance: threshold + 1 };
+    others.forEach((other) => {
+      const xCandidates = [
+        other.x - table.w,
+        other.x + other.w,
+        other.x,
+        other.x + other.w - table.w,
+        other.x + (other.w - table.w) / 2
+      ];
+      const yCandidates = [
+        other.y - table.h,
+        other.y + other.h,
+        other.y,
+        other.y + other.h - table.h,
+        other.y + (other.h - table.h) / 2
+      ];
+      xCandidates.forEach((value) => {
+        const distance = Math.abs(value - originalX);
+        if (distance < bestX.distance) bestX = { value, distance };
+      });
+      yCandidates.forEach((value) => {
+        const distance = Math.abs(value - originalY);
+        if (distance < bestY.distance) bestY = { value, distance };
+      });
+    });
+    if (bestX.distance <= threshold) table.x = bestX.value;
+    if (bestY.distance <= threshold) table.y = bestY.value;
+    return { x: table.x - originalX, y: table.y - originalY };
+  }
+
   handleDoubleClick(e) {
     if (document.body.classList.contains("deny-plano")) return;   // solo lectura: no se editan mesas
     const { worldX, worldY } = this.getCanvasCoords(e);
@@ -603,43 +642,6 @@ class BazaarCanvasManager {
     const localX = dx * Math.cos(angle) - dy * Math.sin(angle) + centerX;
     const localY = dx * Math.sin(angle) + dy * Math.cos(angle) + centerY;
     return localX >= table.x && localX <= table.x + table.w && localY >= table.y && localY <= table.y + table.h;
-  }
-
-  snapDraggedTable() {
-    const table = this.draggedTable;
-    if (!table) return;
-    const others = getActiveTables(this.getCurrentBazaar()).filter((item) => item.id !== table.id);
-    const threshold = 10 / this.scale;
-    const originalX = table.x;
-    const originalY = table.y;
-    let bestX = { value: originalX, distance: threshold + 1 };
-    let bestY = { value: originalY, distance: threshold + 1 };
-    others.forEach((other) => {
-      const xCandidates = [
-        other.x - table.w,
-        other.x + other.w,
-        other.x,
-        other.x + other.w - table.w,
-        other.x + (other.w - table.w) / 2
-      ];
-      const yCandidates = [
-        other.y - table.h,
-        other.y + other.h,
-        other.y,
-        other.y + other.h - table.h,
-        other.y + (other.h - table.h) / 2
-      ];
-      xCandidates.forEach((value) => {
-        const distance = Math.abs(value - originalX);
-        if (distance < bestX.distance) bestX = { value, distance };
-      });
-      yCandidates.forEach((value) => {
-        const distance = Math.abs(value - originalY);
-        if (distance < bestY.distance) bestY = { value, distance };
-      });
-    });
-    if (bestX.distance <= threshold) table.x = bestX.value;
-    if (bestY.distance <= threshold) table.y = bestY.value;
   }
 
   isPointInsideElement(element, x, y) {
@@ -1020,6 +1022,7 @@ class BazaarCanvasManager {
     }
 
     this.ctx.restore();
+    if (this.showLegend) this.drawLegend(bz);
     if (typeof updateScaleBar === "function") updateScaleBar();
   }
 
@@ -1185,20 +1188,28 @@ class BazaarCanvasManager {
 
   drawLegend(bz) {
     const categories = [];
+    const sinCategoria = { id: "__sin-categoria__", nombre: "Sin categoría", emoji: "📦", color: "#94a3b8" };
+    let haySinCategoria = false;
     getActiveTables(bz).forEach((table) => {
-      const exhibitor = bz.expositores.find((item) => item.id === table.exhibitorId);
-      const category = exhibitor && AppState.categorias.find((item) => item.id === exhibitor.categoria);
+      tableOwnerIds(table).forEach((ownerId) => {
+      const exhibitor = bz.expositores.find((item) => item.id === ownerId);
+      if (!exhibitor) return;
+      if (!exhibitor.categoria) { haySinCategoria = true; return; }
+      const category = AppState.categorias.find((item) => item.id === exhibitor.categoria);
       if (category && !categories.some((item) => item.id === category.id)) categories.push(category);
+      });
     });
+    if (haySinCategoria) categories.push(sinCategoria);
     if (!categories.length) return;
     const padding = 10;
     const rowHeight = 18;
     const width = 170;
     const height = padding * 2 + 18 + categories.length * rowHeight;
     const x = padding;
-    const y = this.canvas.height - height - padding;
+    const k = Math.max(1, this.canvas.width / 900);   // legible tambien en el PDF
+    const y = this.canvas.height / k - height - padding;
     this.ctx.save();
-    this.ctx.setTransform(1, 0, 0, 1, 0, 0);
+    this.ctx.setTransform(k, 0, 0, k, 0, 0);
     this.ctx.fillStyle = "rgba(255,255,255,0.92)";
     this.ctx.strokeStyle = "#cbd5e1";
     this.ctx.lineWidth = 1;
@@ -1211,11 +1222,11 @@ class BazaarCanvasManager {
     this.ctx.fillText("Categorías", x + padding, y + padding + 5);
     categories.forEach((category, index) => {
       const rowY = y + padding + 23 + index * rowHeight;
-      this.ctx.fillStyle = category.color;
+      this.ctx.fillStyle = /^#[0-9a-f]{6}$/i.test(String(category.color || "")) ? category.color : "#94a3b8";
       this.ctx.fillRect(x + padding, rowY - 5, 10, 10);
       this.ctx.fillStyle = "#334155";
       this.ctx.font = "10px sans-serif";
-      this.ctx.fillText(category.nombre, x + padding + 16, rowY);
+      this.ctx.fillText(`${category.emoji ? `${category.emoji} ` : ""}${category.nombre}`, x + padding + 16, rowY);
     });
     this.ctx.restore();
   }

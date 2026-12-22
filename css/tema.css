@@ -2,8 +2,8 @@
    (1) color del texto sobre el color principal (calculado por tema.js), (2) densidad, (3) botón de Configuración, (4) pantalla de Configuración. */
 
 /* (1) Con el tema original --on-accent no existe y todo queda en blanco, como siempre. */
-html body :is(.btn-primary, .nav-item.active, .filter-chip.active, .filter-chip:hover, .canvas-mode-btn.active, .segmented button.active,
-  .side-tab.active, .btn-table-edit:hover, .emoji-picker-close:hover, .exp-wizard-step.is-current > span, .exp-wizard-step.is-complete > span) { color: var(--on-accent, #fff); }
+html body :is(.btn-primary, .nav-item.active, .filter-chip.active, .filter-chip:hover, .canvas-mode-btn.active:not(.toggle-switch-btn), .segmented button.active,
+  .side-tab.active, .btn-table-edit:hover, .emoji-picker-close:hover, .exp-wizard-step.is-current > .exp-wizard-step-number, .exp-wizard-step.is-complete > .exp-wizard-step-number) { color: var(--on-accent, #fff); }
 
 /* (2) Densidad compacta: se reducen los espacios de toda la app */
 html[data-densidad="compacta"] { --space-3: .6rem; --space-4: .8rem; --space-5: 1rem; --space-6: 1.2rem; --space-8: 1.6rem; }
@@ -43,6 +43,7 @@ html[data-densidad="compacta"] .payments-table td, html[data-densidad="compacta"
 .cfg-preview { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-4); }
 
 .cfg-tonos { display: grid; grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); gap: var(--space-2); }
-.cfg-tono { min-height: 3.4rem; padding: var(--space-2) var(--space-2); display: flex; align-items: flex-end; font-size: var(--fs-xs); font-weight: 700; line-height: 1.2;
+.cfg-tono { min-height: 4.2rem; padding: var(--space-2); display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: .2rem; font-size: var(--fs-xs); font-weight: 700; line-height: 1.2;
   border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+.cfg-tono-code { font-size: .65rem; font-weight: 600; line-height: 1; opacity: .85; }
 .cfg-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }

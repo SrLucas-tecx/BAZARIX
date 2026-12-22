@@ -13,3 +13,8 @@ Que trae:
 
 Probar: node test_tema.js  y las 9 suites de siempre.
 Opcional: npm install --no-save jsdom  y  node tools/prueba_arranque.js   (arranca la app completa y recorre Configuracion).
+
+Tailwind CSS (capa aditiva, clases con prefijo tw- y sin reset global):
+ - Instalar dependencias: npm install
+ - Compilar utilidades tras cambiar clases Tailwind: npm run build:css
+ - La app carga css/tailwind.css y el service worker lo conserva para uso sin conexion.

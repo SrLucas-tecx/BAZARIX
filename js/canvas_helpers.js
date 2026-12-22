@@ -33,7 +33,10 @@ function toggleLayer(layer) {
 function toggleSnapTables() {
   bazaarCanvas.snapTables = !bazaarCanvas.snapTables;
   const button = document.getElementById("btn-snap-tables");
-  if (button) button.classList.toggle("active", bazaarCanvas.snapTables);
+  if (button) {
+    button.classList.toggle("active", bazaarCanvas.snapTables);
+    button.setAttribute("aria-pressed", String(bazaarCanvas.snapTables));
+  }
   showToast(bazaarCanvas.snapTables ? "🧲 Snap activado" : "Snap desactivado");
 }
 
@@ -229,15 +232,35 @@ function exportarMapaPDF() {
 }
 
 function zoomBazaar(delta) {
+  if (bazaarCanvas.zoomLocked) return;
   bazaarCanvas.scale = Math.max(0.3, Math.min(3.0, bazaarCanvas.scale + delta));
   bazaarCanvas.render();
 }
 
 function resetBazaarZoom() {
+  if (bazaarCanvas.zoomLocked) return;
   bazaarCanvas.scale = 1.0;
   bazaarCanvas.panX  = 0;
   bazaarCanvas.panY  = 0;
   bazaarCanvas.render();
+}
+
+function toggleZoomLock() {
+  bazaarCanvas.zoomLocked = !bazaarCanvas.zoomLocked;
+  const locked = bazaarCanvas.zoomLocked;
+  const button = document.getElementById("btn-zoom-lock");
+  if (button) {
+    button.classList.toggle("active", locked);
+    button.setAttribute("aria-pressed", String(locked));
+    button.setAttribute("aria-label", locked ? "Desbloquear zoom del plano" : "Bloquear zoom del plano");
+    button.title = locked ? "Desbloquear zoom" : "Bloquear zoom";
+    button.textContent = locked ? "🔒" : "🔓";
+  }
+  ["btn-zoom-in", "btn-zoom-reset", "btn-zoom-out"].forEach((id) => {
+    const zoomButton = document.getElementById(id);
+    if (zoomButton) zoomButton.disabled = locked;
+  });
+  showToast(locked ? "🔒 Zoom del plano bloqueado" : "🔓 Zoom del plano desbloqueado");
 }
 
 // Reset completo: borra todos los objetos del piso y la imagen de fondo.
@@ -271,7 +294,7 @@ async function resetBazaarCanvas() {
   bazaarCanvas.draggedTable = null;
   bazaarCanvas.draggedElement = null;
   bazaarCanvas.draggedZone = null;
-  bazaarCanvas.scale = 1.0;
+  if (!bazaarCanvas.zoomLocked) bazaarCanvas.scale = 1.0;
   bazaarCanvas.panX  = 0;
   bazaarCanvas.panY  = 0;
   saveState();
@@ -399,7 +422,6 @@ function openModalTableEdit(tableId) {
   document.getElementById("edit-table-color").value = t.color || "#ffffff";
   document.getElementById("edit-table-label-color").value = t.labelColor || "#1e293b";
   document.getElementById("edit-table-label-size").value = t.labelFontSize || 11;
-  document.getElementById("edit-table-rotation").value = Number(t.rotation) || 0;
   document.getElementById("edit-table-shared").checked = Boolean(t.shared);
   populateTableOwnerSelects(t);
   openModal("modal-editar-mesa");
@@ -594,24 +616,11 @@ async function saveTableEdit() {
     : document.getElementById("edit-table-color").value || "#ffffff";
   t.labelColor  = document.getElementById("edit-table-label-color").value || "#1e293b";
   t.labelFontSize = Math.max(8, Math.min(32, Number(document.getElementById("edit-table-label-size").value) || 11));
-  t.rotation    = ((Number(document.getElementById("edit-table-rotation").value) || 0) % 360 + 360) % 360;
   syncAllTableAssignments(bz);   // si cambió el nombre de la mesa, la ubicación del expositor también
   saveState(); bazaarCanvas.render(); renderChecklist();
   renderExpositores();
   closeModal("modal-editar-mesa");
   showToast("✅ Mesa actualizada");
-}
-
-function rotateEditingTable(delta) {
-  const tableId = document.getElementById("edit-table-id")?.value;
-  const table = getActiveTables().find((item) => item.id === tableId);
-  if (!table) return;
-  table.rotation = ((Number(table.rotation) || 0) + delta + 360) % 360;
-  const rotationInput = document.getElementById("edit-table-rotation");
-  if (rotationInput) rotationInput.value = table.rotation;
-  saveState();
-  bazaarCanvas.render();
-  showToast(`Mesa girada a ${table.rotation}°`);
 }
 
 function rotateSelectedTable(delta) {
@@ -657,10 +666,13 @@ function handleMapShortcut(e) {
   actions[key]();
 }
 
-// Cinta de herramientas con pestañas (estilo Word): Plano · Vista · Imagen de fondo · Exportar y limpiar
+// Cinta de herramientas con pestañas (estilo Word): Plano · Mesas · Vista · Imagen de fondo · Exportar y limpiar
 function setRibbonTab(tab) {
   const ribbon = document.querySelector(".ribbon");
   if (!ribbon || !ribbon.querySelector(`.ribbon-tab[data-rt="${tab}"]`)) return;
+  if (typeof window.clearMultiTableSelection === "function" && tab !== "mesas") {
+    window.clearMultiTableSelection();
+  }
   ribbon.dataset.tab = tab;
   ribbon.querySelectorAll(".ribbon-tab").forEach((b) => {
     const on = b.dataset.rt === tab;

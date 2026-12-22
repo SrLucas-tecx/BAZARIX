@@ -7,6 +7,10 @@
 function switchTab(tabId) {
   if (typeof teamFlushStale === "function") teamFlushStale();   // modo Equipo: ponerse al día con cambios ajenos
 
+  if (tabId !== "mapa" && typeof window.clearMultiTableSelection === "function") {
+    window.clearMultiTableSelection();
+  }
+
   // Sin bazar abierto solo existen las pantallas globales.
   if (!getActiveBazaar() && !GLOBAL_TABS.includes(tabId)) tabId = "inicio";
   document.body.dataset.tab = tabId;

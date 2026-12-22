@@ -105,6 +105,9 @@ let h = els["config-body"].innerHTML;
 for (const s of ["Apariencia", "Interfaz", "Datos y equipo", "Modo", "Paletas predeterminadas", "Colores de la interfaz", "Tonalidades", "Botón de ejemplo", "Restablecer colores", "cfg-c-principal", "Atardecer", "Neón frambuesa"]) assert.ok(h.includes(s), `Apariencia: falta ${s}`);
 assert.equal(h.split('<button type="button" class="cfg-preset ').length - 1, P.length, "una tarjeta por paleta");
 assert.equal((h.match(/class="cfg-tono"/g) || []).length, 15, "las tonalidades ocupan las 15 casillas");
+assert.equal((h.match(/class="cfg-tono-code"/g) || []).length, 15, "cada tonalidad incluye su código de color");
+assert.equal(R('_cfgColorCode("rgb(16, 185, 129)")'), "#10b981", "el RGB calculado se muestra en hexadecimal");
+assert.equal(R('_cfgColorCode("rgba(16, 185, 129, 0.18)")'), "#10b9812e", "los colores translúcidos conservan su alfa en el código");
 for (const s of ["Pagado", "Sin pagar", "Baneado", "Asistencia"]) assert.ok(h.includes(s), `falta la tonalidad ${s}`);
 for (const [label, bg] of [["Pagado", "var(--color-paid-card)"], ["Sin pagar", "var(--color-unpaid-card)"], ["Baneado", "var(--color-banned)"], ["Asistencia", "var(--color-attendance-soft)"]]) {
   assert.ok(h.includes(`style="background:${bg};color:`), `${label} debe usar un color de la paleta`);
@@ -141,5 +144,6 @@ assert.ok(!html.includes("BAZARIX_THEME_ACCENT"), "ya no queda el script viejo d
 assert.ok(read("js/bazaars.js").includes('"config"]') && read("js/ui.js").includes('renderConfig()') && read("js/ui.js").includes("TEMA.cambiar"));
 ["js/tema.js", "js/config.js", "css/tema.css"].forEach((f) => assert.ok(read("sw.js").includes(f), `${f} disponible sin conexión`));
 const tcss = read("css/tema.css"); assert.equal(tcss.split("{").length, tcss.split("}").length);
+assert.ok(tcss.includes(".canvas-mode-btn.active:not(.toggle-switch-btn)"), "los interruptores activos conservan el color legible sobre fondo transparente");
 t("index.html, navegación, ui.js y service worker conectados");
 console.log("\nTODO OK");

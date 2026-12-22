@@ -175,12 +175,12 @@ function renderExpositorCardsHTML(list, bz = getActiveBazaar()) {
             <button class="btn-pay-toggle ${exp.pagado ? "mark-unpaid" : "mark-paid"}" onclick="togglePaymentStatus('${exp.id}')">
               ${exp.pagado ? "Marcar Pendiente" : "Marcar Pagado"}
             </button>
-            <button class="btn-secondary btn-sm" onclick="openExpositorChecklist('${exp.id}')" title="Checklist" aria-label="Checklist">☑️ (${doneCount}/${checklist.length})</button>
+            <button class="btn-secondary btn-sm" onclick="openHistorial('${exp.id}')" title="Ver historial de cambios" aria-label="Ver historial de cambios">🕘</button>
+            <button class="btn-secondary btn-sm" onclick="guardarComoPlantilla('${exp.id}')" title="Guardar expositor como plantilla" aria-label="Guardar expositor como plantilla">💾</button>
           </div>
           <div class="card-actions-tools">
             <button class="btn-secondary btn-sm btn-recibo" onclick="generatePDFInvoice('${exp.id}')">📄 Recibo</button>
-            <button class="btn-secondary btn-sm" onclick="openHistorial('${exp.id}')" title="Ver historial de cambios" aria-label="Ver historial de cambios">🕘</button>
-            <button class="btn-secondary btn-sm" onclick="guardarComoPlantilla('${exp.id}')" title="Guardar expositor como plantilla" aria-label="Guardar expositor como plantilla">💾</button>
+            <button class="btn-secondary btn-sm" onclick="openExpositorChecklist('${exp.id}')" title="Checklist" aria-label="Checklist">☑️ (${doneCount}/${checklist.length})</button>
             <button class="${exp.banned ? "btn-secondary" : "btn-danger"} btn-sm" onclick="toggleExpositorBan('${exp.id}')">${exp.banned ? "✅ Quitar baneo" : "🚫 Banear"}</button>
             <button class="btn-danger btn-sm" onclick="deleteExpositor('${exp.id}')" title="Eliminar expositor" aria-label="Eliminar expositor">🗑️</button>
           </div>

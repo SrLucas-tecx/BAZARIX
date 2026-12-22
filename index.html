@@ -24,13 +24,14 @@
   <link rel="stylesheet" href="css/iconos.css">
   <link rel="stylesheet" href="css/vistas.css">
   <link rel="stylesheet" href="css/tema.css">
+  <link rel="stylesheet" href="css/tailwind.css">
   <script src="js/tema.js"></script>   <!-- tema guardado: se aplica antes de pintar (va DESPUÉS de las hojas de estilo) -->
   <!-- Layout y estilos en css/Styles.css -->
 </head>
 <body class="dark">
 <script>try { var m = localStorage.getItem("BAZARIX_THEME_MODE"); if (m === "light" || (m === "auto" && !window.matchMedia("(prefers-color-scheme: dark)").matches)) document.body.classList.remove("dark"); } catch (e) {}</script>
 
-<div class="app-layout">
+<div id="app-shell" class="app-layout">
 
   <!-- ═══════════════════════════════════════════════════════════════
        # SIDEBAR — BARRA LATERAL DE NAVEGACIÓN
@@ -154,9 +155,9 @@
     <!-- ═════════════════════════════════════════════════════════════
          # PAGE-CONTENT — Contenedor de todas las secciones/tabs
     ═════════════════════════════════════════════════════════════ -->
-    <div class="page-content">
+    <div class="page-content tw-min-w-0">
 
-      <section id="sec-inicio" class="page-section">
+      <section id="sec-inicio" class="page-section tw-min-w-0">
         <div class="section-header" style="justify-content:space-between;">
           <div>
             <h2 class="section-title">Inicio</h2>
@@ -171,7 +172,7 @@
       <!-- ─────────────────────────────────────────────────────────
            # SECCIÓN: EXPOSITORES (tab activo por defecto)
       ───────────────────────────────────────────────────────── -->
-      <section id="sec-expositores" class="page-section">
+      <section id="sec-expositores" class="page-section tw-min-w-0">
         <div class="section-header"><h2 class="section-title">Directorio de Expositores</h2></div>
 
         <!-- Barra de acciones de Expositores: buscar y agregar -->
@@ -235,7 +236,7 @@
       <!-- ─────────────────────────────────────────────────────────
            # SECCIÓN: CATEGORÍAS
       ───────────────────────────────────────────────────────── -->
-      <section id="sec-categorias" class="page-section">
+      <section id="sec-categorias" class="page-section tw-min-w-0">
         <div class="section-header" style="justify-content:space-between;">
           <div>
             <h2 class="section-title">Catálogos</h2>
@@ -270,7 +271,7 @@
            Expositores reutilizables entre bazares.
            [EDITABLE: usarPlantilla() en Core.js prepopula el modal de expositor]
       ───────────────────────────────────────────────────────── -->
-      <section id="sec-plantillas" class="page-section">
+      <section id="sec-plantillas" class="page-section tw-min-w-0">
         <div class="section-header" style="justify-content:space-between;">
           <div>
             <h2 class="section-title">Expositores Guardados</h2>
@@ -287,7 +288,7 @@
       <!-- ─────────────────────────────────────────────────────────
            # SECCIÓN: CONTROL DE PAGOS (Finanzas)
       ───────────────────────────────────────────────────────── -->
-      <section id="sec-finanzas" class="page-section">
+      <section id="sec-finanzas" class="page-section tw-min-w-0">
         <div class="section-header"><h2 class="section-title">Control de Pagos</h2></div>
 
         <!-- Stats de pagos -->
@@ -345,7 +346,7 @@
            Mobiliario: Costo TOTAL + cálculo automático de Costo Unitario.
            [EDITABLE: agrega nuevos paneles de gasto entre los chart-card]
       ───────────────────────────────────────────────────────── -->
-      <section id="sec-costos" class="page-section">
+      <section id="sec-costos" class="page-section tw-min-w-0">
         <div class="section-header"><h2 class="section-title">Costos del Evento</h2></div>
 
         <div class="costos-layout">
@@ -479,7 +480,7 @@
            # SECCIÓN: PLANO INTERACTIVO DEL EVENTO
            Botones nuevos: 🗑️ Eliminar mesa seleccionada + 🔄 Limpiar todo
       ───────────────────────────────────────────────────────── -->
-      <section id="sec-mapa" class="page-section">
+      <section id="sec-mapa" class="page-section tw-min-w-0">
         <div class="section-header"><h2 class="section-title">Plano del Evento</h2></div>
 
         <!-- ── BARRA SUPERIOR: Bazar/Piso + Escala + Zoom ── -->
@@ -517,14 +518,16 @@
         <!-- ── BARRA DE HERRAMIENTAS DEL CANVAS ── -->
         <!-- [EDITABLE: agrega más botones .canvas-mode-btn con data-mode para nuevos modos] -->
         <div class="toolbar-card row-green-card ribbon" data-tab="plano">
-          <div class="ribbon-tabs" role="tablist"><button type="button" class="ribbon-tab active" role="tab" data-rt="plano" onclick="setRibbonTab('plano')">Plano</button><button type="button" class="ribbon-tab" role="tab" data-rt="vista" onclick="setRibbonTab('vista')">Vista</button><button type="button" class="ribbon-tab" role="tab" data-rt="imagen" onclick="setRibbonTab('imagen')">Imagen de fondo</button><button type="button" class="ribbon-tab" role="tab" data-rt="archivo" onclick="setRibbonTab('archivo')">Exportar y limpiar</button></div>
+          <div class="ribbon-tabs" role="tablist"><button type="button" class="ribbon-tab active" role="tab" data-rt="plano" onclick="setRibbonTab('plano')">Plano</button><button type="button" class="ribbon-tab" role="tab" data-rt="mesas" onclick="setRibbonTab('mesas')">Mesas</button><button type="button" class="ribbon-tab" role="tab" data-rt="vista" onclick="setRibbonTab('vista')">Vista</button><button type="button" class="ribbon-tab" role="tab" data-rt="imagen" onclick="setRibbonTab('imagen')">Imagen de fondo</button><button type="button" class="ribbon-tab" role="tab" data-rt="archivo" onclick="setRibbonTab('archivo')">Exportar y limpiar</button></div>
 
           <!-- Grupo: Modos -->
           <div class="canvas-toolbar-group" data-rt="plano">
             <span class="canvas-toolbar-label group-title">Modo</span>
             <div class="canvas-toolbar-group-actions group-actions">
               <button class="canvas-mode-btn active" data-mode="select"
-                      onclick="setCanvasMode('select')" title="Mover mesas y elementos (V)"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 3 7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/><path d="m13 13 6 6"/></svg> Seleccionar</button>
+                      onclick="setCanvasMode('select')" title="Seleccionar y mover una mesa (V)"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 3 7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/><path d="m13 13 6 6"/></svg> Seleccionar</button>
+              <button type="button" class="canvas-mode-btn" id="btn-select-multiple" aria-pressed="false"
+                      onclick="toggleMultiTableSelection()" title="Activa para seleccionar varias mesas; arrastra una seleccionada para mover el grupo"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="12" height="12" rx="2"/><rect x="9" y="9" width="12" height="12" rx="2"/></svg> Seleccionar varias</button>
               <button class="canvas-mode-btn" data-mode="imgEdit"
                       onclick="setCanvasMode('imgEdit')" title="Manipular imagen de fondo (I)"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg> Editar Imagen</button>
               <button class="canvas-mode-btn" data-mode="zone"
@@ -588,13 +591,15 @@
                   onclick="toggleLayer('zones')" title="Mostrar/ocultar zonas"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg> Zonas</button>
                 <button class="canvas-mode-btn toggle-switch-btn active" id="layer-btn-grid"
                   onclick="toggleLayer('grid')" title="Mostrar/ocultar cuadrícula"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg> Cuadrícula</button>
+                <button class="canvas-mode-btn toggle-switch-btn active" id="btn-toggle-legend" onclick="toggleLegend()" title="Mostrar/ocultar leyenda de categorías">Leyenda</button>
               </div>
           </div>
           <div class="canvas-toolbar-group" data-rt="vista">
             <span class="canvas-toolbar-label group-title">Plano</span>
               <div class="canvas-toolbar-group-actions group-actions">
-                <button class="canvas-mode-btn toggle-switch-btn active" id="btn-snap-tables"
-                  onclick="toggleSnapTables()" title="Snap entre mesas"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15-4-4 6.75-6.77a7.79 7.79 0 0 1 11 11L13 22l-4-4 6.39-6.36a2.14 2.14 0 0 0-3-3L6 15"/><path d="m5 8 4 4"/><path d="m12 15 4 4"/></svg> Snap</button>
+              <!-- NO QUITAR: Snap debe permanecer junto a Numerar y activo por defecto. -->
+              <button type="button" class="canvas-mode-btn toggle-switch-btn active" id="btn-snap-tables" aria-pressed="true"
+                onclick="toggleSnapTables()" title="Alinear mesas al moverlas"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15-4-4 6.75-6.77a7.79 7.79 0 0 1 11 11L13 22l-4-4 6.39-6.36a2.14 2.14 0 0 0-3-3L6 15"/><path d="m5 8 4 4"/><path d="m12 15 4 4"/></svg> Snap</button>
                 <button class="btn-secondary btn-sm" onclick="autoNumberTables()"
                   title="Renombrar mesas por posición A-01, B-02..."><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg> Numerar</button>
               </div>
@@ -634,14 +639,15 @@
 
             <!-- Zoom flotante: antes ocupaba una fila entera de la barra superior -->
             <div class="map-zoom-float">
-              <button onclick="zoomBazaar(0.15)" title="Acercar">➕</button>
-              <button onclick="resetBazaarZoom()" title="Restablecer zoom">🔄</button>
-              <button onclick="zoomBazaar(-0.15)" title="Alejar">➖</button>
+              <button type="button" id="btn-zoom-in" onclick="zoomBazaar(0.15)" title="Acercar" aria-label="Acercar">➕</button>
+              <button type="button" id="btn-zoom-reset" onclick="resetBazaarZoom()" title="Restablecer zoom" aria-label="Restablecer zoom">🔄</button>
+              <button type="button" id="btn-zoom-out" onclick="zoomBazaar(-0.15)" title="Alejar" aria-label="Alejar">➖</button>
+              <button type="button" id="btn-zoom-lock" onclick="toggleZoomLock()" title="Bloquear zoom" aria-label="Bloquear zoom del plano" aria-pressed="false">🔓</button>
             </div>
           </div>
 
           <!-- Panel derecho: Asistencia + Zonas -->
-          <div class="map-side-panel" data-tab="mesas">
+          <div class="map-side-panel tw-w-full lg:tw-w-[clamp(20rem,20vw,30rem)]" data-tab="mesas">
             <div class="side-tabs" role="tablist"><button type="button" class="side-tab active" data-tab="mesas" role="tab" onclick="setSideTab('mesas')"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Mesas</button><button type="button" class="side-tab" data-tab="zonas" role="tab" onclick="setSideTab('zonas')"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg> Zonas</button></div>
 
             <!-- Panel de asistencia de mesas -->
@@ -678,6 +684,7 @@
           <p class="map-help-text" id="map-help-select">
             💡 <strong>Arrastrar plano:</strong> clic en espacio vacío. |
             <strong>Mover mesa:</strong> clic y arrastra. |
+            <strong>Varias mesas:</strong> activa “Seleccionar varias”; haz clic para añadir/quitar o arrastra un espacio vacío para seleccionar por recuadro. Arrastra una seleccionada para mover el grupo. |
             <strong>Editar mesa:</strong> doble clic. | <strong>Atajos:</strong> V · I · Z · M · R · Supr · Esc.
           </p>
           <p class="map-help-text" id="map-help-imgEdit" style="display:none;color:var(--color-accent2);">
@@ -700,7 +707,7 @@
            Por bazar. Columnas: Nombre, Notas, Confirmó, Asistió, Eliminar.
            [EDITABLE: agrega campos a saveInvitadoHandler() en Core.js]
       ───────────────────────────────────────────────────────── -->
-      <section id="sec-invitados" class="page-section">
+      <section id="sec-invitados" class="page-section tw-min-w-0">
 
         <!-- Stats de invitados -->
         <div class="stats-row" style="margin-bottom:var(--space-5);">
@@ -753,7 +760,7 @@
       <!-- ─────────────────────────────────────────────────────────
            # SECCIÓN: PANEL DEL BAZAR
       ───────────────────────────────────────────────────────── -->
-      <section id="sec-ficha" class="page-section active">
+      <section id="sec-ficha" class="page-section active tw-min-w-0">
         <header class="panel-event-header" id="ficha-card">
           <div class="panel-event-heading">
             <h2 class="section-title">Panel del bazar</h2>
@@ -888,7 +895,7 @@
            Directorio del comité organizador. Los campos "Responsable" de
            Tareas, Compras y Minuto a Minuto se eligen de esta lista.
       ───────────────────────────────────────────────────────── -->
-      <section id="sec-staff" class="page-section">
+      <section id="sec-staff" class="page-section tw-min-w-0">
         <div class="section-header" style="justify-content:space-between;">
           <div>
             <h2 class="section-title">Staff del Evento</h2>
@@ -924,7 +931,7 @@
       <!-- ─────────────────────────────────────────────────────────
            # SECCIÓN: TAREAS PREVIO / POST
       ───────────────────────────────────────────────────────── -->
-      <section id="sec-tareas" class="page-section">
+      <section id="sec-tareas" class="page-section tw-min-w-0">
         <div class="section-header" style="justify-content:space-between;">
           <div>
             <h2 class="section-title">Tareas del evento</h2>
@@ -953,7 +960,7 @@
       <!-- ─────────────────────────────────────────────────────────
            # SECCIÓN: LISTA DE COMPRAS
       ───────────────────────────────────────────────────────── -->
-      <section id="sec-compras" class="page-section">
+      <section id="sec-compras" class="page-section tw-min-w-0">
         <div class="section-header" style="justify-content:space-between;">
           <div>
             <h2 class="section-title">Lista de compras</h2>
@@ -981,7 +988,7 @@
       <!-- / #SECCIÓN COMPRAS -->
 
 
-      <section id="sec-minuto-a-minuto" class="page-section">
+      <section id="sec-minuto-a-minuto" class="page-section tw-min-w-0">
         <div class="section-header" style="justify-content:space-between;">
           <div>
             <h2 class="section-title">Minuto a Minuto</h2>
@@ -1011,7 +1018,7 @@
       <!-- ─────────────────────────────────────────────────────────
            # SECCIÓN: ACTIVIDADES EXTRA (con caja opcional)
       ───────────────────────────────────────────────────────── -->
-      <section id="sec-extras" class="page-section">
+      <section id="sec-extras" class="page-section tw-min-w-0">
         <div class="section-header" style="justify-content:space-between;">
           <div>
             <h2 class="section-title">⭐ Actividades extra</h2>
@@ -1035,7 +1042,7 @@
       <!-- ─────────────────────────────────────────────────────────
            # SECCIÓN: DÍA DEL EVENTO (Sprint 4)
       ───────────────────────────────────────────────────────── -->
-      <section id="sec-dia-evento" class="page-section">
+      <section id="sec-dia-evento" class="page-section tw-min-w-0">
         <div class="section-header" style="justify-content:space-between;">
           <div>
             <h2 class="section-title">🎪 Día del Evento</h2>
@@ -1095,7 +1102,7 @@
       <!-- ─────────────────────────────────────────────────────────
            # SECCIÓN: COMPARAR BAZARES (Sprint 5)
       ───────────────────────────────────────────────────────── -->
-      <section id="sec-comparar" class="page-section">
+      <section id="sec-comparar" class="page-section tw-min-w-0">
         <div class="section-header" style="justify-content:space-between;">
           <div>
             <h2 class="section-title">📊 Comparar Bazares</h2>
@@ -1112,7 +1119,7 @@
       <!-- ─────────────────────────────────────────────────────────
            # SECCIÓN: ALERTAS DE PAGO (Sprint 1)
       ───────────────────────────────────────────────────────── -->
-      <section id="sec-alertas" class="page-section">
+      <section id="sec-alertas" class="page-section tw-min-w-0">
         <div class="section-header" style="justify-content:space-between;">
           <div>
             <h2 class="section-title">⚠️ Alertas</h2>
@@ -1146,7 +1153,7 @@
            # SECCIÓN: MÉTRICAS Y GRÁFICAS
            [EDITABLE: agrega más canvas + regístralos en updateCharts()]
       ───────────────────────────────────────────────────────── -->
-      <section id="sec-estadisticas" class="page-section">
+      <section id="sec-estadisticas" class="page-section tw-min-w-0">
         <div class="section-header" style="justify-content:space-between;">
           <div>
             <h2 class="section-title">Métricas del evento</h2>
@@ -1254,7 +1261,7 @@
       </div>
 
       <!-- # SECCIÓN: CONFIGURACIÓN (apariencia, interfaz, datos y equipo) -->
-      <section id="sec-config" class="page-section">
+      <section id="sec-config" class="page-section tw-min-w-0">
         <div class="section-header">
           <div>
             <h2 class="section-title">Configuración</h2>
@@ -1266,7 +1273,7 @@
       <!-- / #SECCIÓN CONFIGURACIÓN -->
 
       <!-- # SECCIÓN: ADMINISTRACIÓN (modo Equipo, Sprint 5) -->
-      <section id="sec-admin" class="page-section">
+      <section id="sec-admin" class="page-section tw-min-w-0">
         <div class="section-header" style="justify-content:space-between;">
           <div>
             <h2 class="section-title">🛡️ Administración</h2>
@@ -1282,7 +1289,7 @@
            Tabla de gestión de bazares. Borrar solo disponible aquí.
            [EDITABLE: agrega columnas en renderBazaresTabla() de Core.js]
       ───────────────────────────────────────────────────────── -->
-      <section id="sec-bazares" class="page-section">
+      <section id="sec-bazares" class="page-section tw-min-w-0">
 
         <div class="section-header" style="justify-content:space-between;">
           <div>
@@ -1390,16 +1397,16 @@
 
         <ol class="exp-wizard-steps" aria-label="Progreso del registro">
           <li class="exp-wizard-step is-current" data-wizard-indicator="1" aria-current="step">
-            <span>1</span><small>Identidad</small>
+            <button type="button" class="exp-wizard-step-number" aria-label="Ir al paso 1: Identidad" onclick="goToExpositorWizardStep(1)">1</button><small>Identidad</small>
           </li>
           <li class="exp-wizard-step" data-wizard-indicator="2">
-            <span>2</span><small>Logística</small>
+            <button type="button" class="exp-wizard-step-number" aria-label="Ir al paso 2: Logística" onclick="goToExpositorWizardStep(2)">2</button><small>Logística</small>
           </li>
           <li class="exp-wizard-step" data-wizard-indicator="3">
-            <span>3</span><small>Costos y pagos</small>
+            <button type="button" class="exp-wizard-step-number" aria-label="Ir al paso 3: Costos y pagos" onclick="goToExpositorWizardStep(3)">3</button><small>Costos y pagos</small>
           </li>
           <li class="exp-wizard-step" data-wizard-indicator="4">
-            <span>4</span><small>Resumen</small>
+            <button type="button" class="exp-wizard-step-number" aria-label="Ir al paso 4: Resumen" onclick="goToExpositorWizardStep(4)">4</button><small>Resumen</small>
           </li>
         </ol>
 
@@ -1417,8 +1424,14 @@
           </div>
           <div class="form-row">
             <div class="form-group">
-              <label class="form-label" for="exp-categoria">Categoría</label>
-              <select id="exp-categoria" class="form-select"></select>
+              <label class="form-label" id="exp-categoria-label" for="exp-categoria-picker">Categoría</label>
+              <button type="button" id="exp-categoria-picker" class="table-owner-picker"
+                      aria-labelledby="exp-categoria-label" aria-haspopup="dialog" aria-expanded="false"
+                      onclick="openCategoryPicker('exp-categoria','exp-categoria-picker')">
+                <span class="table-owner-picker-value">Sin categoría</span>
+                <svg class="table-owner-picker-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+              </button>
+              <select id="exp-categoria" class="table-owner-native-select" hidden tabindex="-1" aria-hidden="true"></select>
             </div>
             <div class="form-group">
               <label class="form-label">¿Tiene características?</label>
@@ -1530,13 +1543,25 @@
           <!-- Mesas del plano: a todo lo ancho (caben más por fila y casi no sobra espacio) -->
           <div class="form-group">
             <div class="exp-picker-head">
-              <label class="form-label">Mesas asignadas en el plano (opcional)</label>
+              <div class="exp-table-picker-headline">
+                <span class="form-label">Mesas asignadas en el plano (opcional)</span>
+                <div class="form-switch exp-table-assignment-switch">
+                  <span class="switch-label">¿Quieres asignar mesa ahora?</span>
+                  <label class="switch" aria-label="¿Quieres asignar mesa ahora?">
+                    <input type="checkbox" id="exp-asignar-mesa-ahora" aria-controls="exp-table-assignment-content"
+                           onchange="toggleExpositorTableSection(this.checked)">
+                    <span class="slider"></span>
+                  </label>
+                </div>
+              </div>
               <label class="check-inline"><input type="checkbox" id="exp-ocultar-ocupadas" checked onchange="refreshExpositorTablePicker()"> Ocultar mesas ocupadas</label>
             </div>
-            <div id="exp-ubicacion" class="form-input exp-table-picker">
-              <span class="form-hint">Selecciona las mesas que pidió este expositor.</span>
+            <div id="exp-table-assignment-content" hidden>
+              <div id="exp-ubicacion" class="form-input exp-table-picker">
+                <span class="form-hint">Selecciona las mesas que pidió este expositor.</span>
+              </div>
+              <p class="form-hint" id="exp-table-assignment-hint" aria-live="polite">Por asignar.</p>
             </div>
-            <p class="form-hint" id="exp-table-assignment-hint" aria-live="polite">Por asignar.</p>
           </div>
         </section>
 
@@ -1991,16 +2016,6 @@
           <input type="number" id="edit-table-label-size" class="form-input" min="8" max="32" step="1" value="11">
         </div>
       </div>
-      <div class="form-group">
-        <label class="form-label">Rotación (grados)</label>
-        <div class="rotation-controls">
-          <button type="button" class="rotation-button" onclick="rotateEditingTable(-90)"
-                  title="Girar 90 grados a la izquierda" aria-label="Girar 90 grados a la izquierda">↶</button>
-          <input type="number" id="edit-table-rotation" class="form-input" min="0" max="359" step="1">
-          <button type="button" class="rotation-button" onclick="rotateEditingTable(90)"
-                  title="Girar 90 grados a la derecha" aria-label="Girar 90 grados a la derecha">↷</button>
-        </div>
-      </div>
     </div>
     <div class="modal-footer">
       <!-- [NUEVO] Botón eliminar mesa desde el modal -->
@@ -2029,6 +2044,58 @@
       <input type="search" id="table-owner-picker-search" class="form-input" placeholder="Buscar expositor..." autocomplete="off" aria-label="Buscar expositor">
     </div>
     <div id="table-owner-picker-list" class="table-owner-picker-list" role="listbox" aria-label="Expositores disponibles"></div>
+  </section>
+</div>
+
+<div id="modal-category-picker" class="modal-overlay table-owner-picker-overlay" role="presentation">
+  <section class="table-owner-picker-dialog" role="dialog" aria-modal="true" aria-labelledby="category-picker-title">
+    <header class="table-owner-picker-header">
+      <div>
+        <h2 id="category-picker-title">Seleccionar categoría</h2>
+        <p id="category-picker-subtitle">Busca y elige una categoría real del catálogo</p>
+      </div>
+      <button type="button" class="modal-close" aria-label="Cerrar selector" onclick="closeCategoryPicker()">✕</button>
+    </header>
+    <div class="table-owner-picker-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input type="search" id="category-picker-search" class="form-input" placeholder="Buscar categoría..." autocomplete="off" aria-label="Buscar categoría">
+    </div>
+    <div id="category-picker-list" class="table-owner-picker-list" role="listbox" aria-label="Categorías disponibles"></div>
+  </section>
+</div>
+
+<div id="modal-category-assignment-summary" class="modal-overlay table-owner-picker-overlay" role="presentation">
+  <section class="table-owner-picker-dialog category-assignment-summary-dialog" role="dialog" aria-modal="true" aria-labelledby="category-assignment-summary-title">
+    <header class="table-owner-picker-header">
+      <div>
+        <h2 id="category-assignment-summary-title">Resumen de asignación</h2>
+        <p id="category-assignment-summary-subtitle">Asignaciones de todas las categorías</p>
+      </div>
+      <button type="button" class="modal-close" id="category-assignment-summary-close" aria-label="Cerrar resumen">✕</button>
+    </header>
+    <div class="category-assignment-summary-filter">
+      <label for="assignment-summary-category">Categoría</label>
+      <select id="assignment-summary-category" class="form-select" aria-label="Filtrar resumen por categoría"></select>
+    </div>
+    <div id="category-assignment-summary-totals" class="category-assignment-summary-totals"></div>
+    <div id="category-assignment-summary-list" class="category-assignment-summary-list" role="list" aria-label="Asignaciones por expositor"></div>
+  </section>
+</div>
+
+<div id="modal-plano-buscar" class="modal-overlay table-owner-picker-overlay" role="presentation">
+  <section class="table-owner-picker-dialog" role="dialog" aria-modal="true" aria-labelledby="plano-buscar-title">
+    <header class="table-owner-picker-header">
+      <div>
+        <h2 id="plano-buscar-title">Buscar expositor</h2>
+        <p>Selecciona un expositor para ubicar sus mesas en el plano</p>
+      </div>
+      <button type="button" class="modal-close" aria-label="Cerrar buscador" onclick="closePlanoExpositorPicker()">✕</button>
+    </header>
+    <div class="table-owner-picker-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input type="search" id="plano-buscar-search" class="form-input" placeholder="Buscar por negocio, persona o mesa..." autocomplete="off" aria-label="Buscar expositor por negocio, persona o mesa">
+    </div>
+    <div id="plano-buscar-list" class="table-owner-picker-list" role="listbox" aria-label="Expositores del bazar"></div>
   </section>
 </div>
 
@@ -2797,6 +2864,9 @@
 <script src="js/config.js"></script>
 <script src="js/iconos_data.js"></script>
 <script src="js/iconos.js"></script>
+<script src="js/seleccion.js"></script>
+<script src="js/deshacer.js"></script>
+<script src="js/plano_extra.js"></script>
 <script src="js/init.js"></script>
 <script>/* PWA: la app abre sin conexión (solo con https o localhost) */
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {

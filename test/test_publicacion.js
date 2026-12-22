@@ -13,6 +13,10 @@ locales.filter((f) => !EXTERNO_OK.has(f)).forEach((f) => assert.ok(fs.existsSync
 const jsEnDisco = fs.readdirSync("js").filter((f) => f.endsWith(".js")).map((f) => `js/${f}`);
 jsEnDisco.forEach((f) => assert.ok(locales.includes(f), `${f} existe pero index.html no lo carga`));
 assert.ok(html.includes('rel="manifest"') && html.includes("serviceWorker.register") && html.includes('id="modal-privacidad"') && html.includes("openPrivacidad()"));
+const tailwindCss = read("css/tailwind.css");
+assert.ok(tailwindCss.includes("#app-shell .tw-min-w-0") && tailwindCss.includes("#app-shell .tw-w-full"), "Tailwind genera utilidades prefijadas y aisladas dentro de la app");
+assert.ok(tailwindCss.includes("min-width:1024px") && !tailwindCss.includes("font-family:ui-sans-serif"), "Tailwind conserva los breakpoints sin resetear el diseño actual");
+assert.ok(html.includes('class="map-side-panel tw-w-full lg:tw-w-[clamp(20rem,20vw,30rem)]"'), "el panel del plano se apila en tablet y móvil sin alterar su ancho en escritorio");
 t("index.html carga todos los js/css, el manifest, el service worker y el aviso de privacidad");
 
 // ── 2. manifest ──
@@ -45,7 +49,7 @@ const ev = async (type, arg) => { let p; handlers[type](Object.assign(arg || {},
   assert.ok(store[key("js/init.js")] && store[key("index.html")], "precachea la app");
   assert.ok(!store[key("BAZARIX-svg.svg")], "un archivo ausente no tumba la instalación");
   await ev("activate");
-  assert.deepEqual([...deleted].sort(), ["bazarix-v0", "bazarix-v6-5"], "borra solo cachés viejos de BAZARIX");
+  assert.deepEqual([...deleted].sort(), ["bazarix-v0", "bazarix-v6-5", "bazarix-v6-6"], "borra solo cachés viejos de BAZARIX");
   t("SW: instala aunque falte un archivo y limpia solo sus cachés viejos");
 
   const get = (url, extra = {}) => ({ request: { method: "GET", url, mode: "no-cors", ...extra } });

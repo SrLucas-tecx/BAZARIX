@@ -14,6 +14,8 @@ emojis_ubicaciones.csv
 *.bak
 *.tmp
 
+# La app estática necesita este CSS generado, por eso se mantiene versionado.
+
 # ── Sistema y editores ──
 .DS_Store
 Thumbs.db

@@ -16,7 +16,7 @@ body.deny-plano :is([onclick^="addTableToCore"], [onclick^="addMapElement"], [on
   [onclick^="duplicateCurrentFloor"], [onclick^="addFloor"], [onclick^="renameCurrentFloor"], [onclick^="deleteCurrentFloor"], [onclick^="autoNumberTables"],
   [onclick^="rotateSelectedTable"], [onclick^="rotateFloorPlan"], [onclick^="moveFloorPlan"], [onclick^="openModalTableEdit"], [onclick^="deleteTable"],
   [onclick^="clearAllZones"], [onclick^="confirmDeleteZone"], .btn-table-edit, #floor-dia-wrap, [data-mode="imgEdit"], [data-mode="zone"],
-  .ribbon-tab[data-rt="imagen"], .canvas-toolbar-group[data-rt="imagen"]) { display: none !important; }
+  .ribbon-tab[data-rt="imagen"], .canvas-toolbar-group[data-rt="imagen"], .ribbon-tab[data-rt="mesas"], .canvas-toolbar-group[data-rt="mesas"]) { display: none !important; }
 body.deny-plano :is(#map-pixels-per-meter, #map-orientation, #zones-list) { pointer-events: none; opacity: .6; }
 body.deny-asist [onclick^="setTableAttendance"] { display: none !important; }
 body.deny-asist [onchange^="setTableAttendance"] { pointer-events: none; opacity: .55; }

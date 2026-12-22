@@ -49,6 +49,7 @@ function syncExpositorFormData() {
   const fields = {};
   [...form.querySelectorAll("input:not([type='file']), select, textarea")].forEach((control) => {
     if (control.classList.contains("exp-table-option")) return;
+    if (control.id === "exp-asignar-mesa-ahora") return;
     if (!control.id && !control.name) return;
     const key = control.id || control.name;
     fields[key] = control.type === "checkbox" ? control.checked : control.value;
@@ -141,6 +142,22 @@ function previousExpositorStep() {
   document.querySelector(".expositor-wizard-modal")?.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+function goToExpositorWizardStep(targetStep) {
+  targetStep = Number(targetStep);
+  if (!Number.isInteger(targetStep) || targetStep < 1 || targetStep > 4) return;
+  if (targetStep < currentStep) {
+    setExpositorWizardStep(targetStep);
+  } else if (targetStep > currentStep) {
+    for (let step = currentStep; step < targetStep; step++) {
+      if (!validateExpositorStep(step)) return;
+    }
+    setExpositorWizardStep(targetStep);
+  }
+  syncExpositorFormData();
+  document.querySelector(`#form-expositor [data-wizard-step="${targetStep}"] .exp-wizard-title`)?.focus();
+  document.querySelector(".expositor-wizard-modal")?.scrollTo({ top: 0, behavior: "smooth" });
+}
+
 function renderExpositorWizardSummary() {
   const box = document.getElementById("exp-wizard-summary");
   if (!box) return;
@@ -215,6 +232,8 @@ function openModalExpositor(id = null, categoryId = null) {
   populateExpositorCaracteristicas(exp?.caracteristicas || []);
   populateExpositorDias(exp, bz);
   populateExpositorAssignmentSelects(bz, exp);
+  toggleExpositorTableSection(Boolean(exp && getExpositorTableIds(exp, bz).length));
+  window.refreshCategoryPickerLabel?.("exp-categoria", "exp-categoria-picker");
   toggleOtherTableCount();
   updateExpositorColorFields();
   updateExpositorMesaTipo(false);
@@ -312,6 +331,15 @@ function getExpositorPendingBalance(exp) {
   return Math.max(0,
     Number(exp.costo || 0) - Number(exp.descuento || 0) - Number(exp.adelanto || 0)
   );
+}
+
+function toggleExpositorTableSection(show = null) {
+  const toggle = document.getElementById("exp-asignar-mesa-ahora");
+  const section = document.getElementById("exp-table-assignment-content");
+  if (!toggle || !section) return;
+  if (typeof show === "boolean") toggle.checked = show;
+  section.hidden = !toggle.checked;
+  section.classList.toggle("is-visible", toggle.checked);
 }
 
 /** Dibuja las mesas del plano que se pueden elegir. Con «Ocultar mesas ocupadas» solo salen las disponibles. */

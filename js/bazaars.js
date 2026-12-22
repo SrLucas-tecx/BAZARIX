@@ -67,7 +67,7 @@ function updateFloorPlanOpacity(value) {
 function updateFloorPlanScale(value) {
   const floor = getActiveFloor();
   if (!floor) return;
-  floor.bgScale = Math.max(0.25, Math.min(3, Number(value) / 100));
+  floor.bgScale = Math.max(0.05, Math.min(5, Number(value) / 100));
   floor.bgScaleX = floor.bgScale;
   floor.bgScaleY = floor.bgScale;
   const output = document.getElementById("floor-plan-scale-value");
@@ -677,6 +677,9 @@ function removeLogoHandler() {
 // Debe llamarse SIEMPRE que cambie el bazar o el piso activo; si no, el canvas
 // conserva las zonas del piso anterior y saveZones() las copia al piso nuevo.
 function syncCanvasWithState() {
+  if (typeof window.clearMultiTableSelection === "function") {
+    window.clearMultiTableSelection();
+  }
   bazaarCanvas.selectedTableId = null;
   bazaarCanvas.selectedElementId = null;
   bazaarCanvas.selectedZoneId = null;

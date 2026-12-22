@@ -25,6 +25,7 @@ function renderConfig() {
   else if (tab === "interfaz") content = _cfgInterfaz();
   else content = _cfgDatos();
   box.innerHTML = `<div class="cfg-tabs" role="tablist" aria-label="Configuración">${tabs}</div>${content}`;
+  _cfgActualizarCodigosTonos();
 }
 function cfgSetTab(tab) { _cfg.tab = tab; renderConfig(); }
 
@@ -48,7 +49,7 @@ function _cfgPresetsHTML() {
 }
 function _cfgTonosHTML() {
   // Se usan las variables reales: lo que ves aquí es exactamente lo que usa la app en el modo actual.
-  const chip = (label, bg, fg) => `<div class="cfg-tono" style="background:${bg};color:${fg}">${label}</div>`;
+  const chip = (label, bg, fg) => `<div class="cfg-tono" style="background:${bg};color:${fg}"><span>${label}</span><code class="cfg-tono-code" aria-label="Código de color"></code></div>`;
   return [
     chip("Fondo", "var(--color-bg)", "var(--color-text)"), chip("Tarjetas", "var(--color-surface)", "var(--color-text)"),
     chip("Campos", "var(--color-surface-alt)", "var(--color-text)"), chip("Bordes", "var(--color-border)", "var(--color-text)"),
@@ -61,6 +62,24 @@ function _cfgTonosHTML() {
     chip("Baneado", "var(--color-banned)", "var(--color-banned-text)"),
     chip("Asistencia", "var(--color-attendance-soft)", "var(--color-attendance)"),
   ].join("");
+}
+function _cfgColorCode(color) {
+  const values = String(color).match(/[\d.]+%?/g);
+  if (!values || values.length < 3) return color;
+  const channel = (value) => Math.max(0, Math.min(255, Math.round(parseFloat(value) * (value.endsWith("%") ? 2.55 : 1))));
+  const hex = values.slice(0, 3).map((value) => channel(value).toString(16).padStart(2, "0")).join("");
+  if (values.length < 4) return `#${hex}`;
+  const alphaValue = parseFloat(values[3]);
+  const alpha = values[3].endsWith("%") ? alphaValue / 100 : alphaValue;
+  return alpha >= 1 ? `#${hex}` : `#${hex}${Math.round(Math.max(0, alpha) * 255).toString(16).padStart(2, "0")}`;
+}
+function _cfgActualizarCodigosTonos() {
+  const tonos = document.getElementById("cfg-tonos");
+  if (!tonos || typeof tonos.querySelectorAll !== "function" || typeof getComputedStyle !== "function") return;
+  tonos.querySelectorAll(".cfg-tono").forEach((tono) => {
+    const codigo = tono.querySelector(".cfg-tono-code");
+    if (codigo) codigo.textContent = _cfgColorCode(getComputedStyle(tono).backgroundColor);
+  });
 }
 function _cfgAvisoHTML() {
   const l = TEMA.legibilidad();
@@ -113,6 +132,7 @@ function _cfgApariencia() {
 function _cfgRefrescarVivo() {   // sin volver a dibujar los selectores de color (así no se cierran mientras eliges)
   const set = (id, h) => { const el = document.getElementById(id); if (el) el.innerHTML = h; };
   set("cfg-presets", _cfgPresetsHTML()); set("cfg-tonos", _cfgTonosHTML()); set("cfg-aviso", _cfgAvisoHTML());
+  _cfgActualizarCodigosTonos();
   set("cfg-fondo-nota", TEMA.actual.fondo ? "" : "El fondo usa los tonos originales de la app.");
 }
 function _cfgAplicado() {
