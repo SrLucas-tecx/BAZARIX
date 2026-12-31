@@ -5,7 +5,7 @@ Mapa de carpetas y archivos principales del proyecto. Se omiten `.git/` y `node_
 ```text
 BAZARIX/
 ├── index.html                 # Entrada de la aplicación; contiene la interfaz y carga CSS/JavaScript
-├── BAZARIX-svg.svg            # Logotipo e icono de la aplicación
+├── IMAGENS SVG/               # Símbolo y nombre transparentes, icono de pestaña y portada social
 ├── manifest.webmanifest       # Metadatos de instalación PWA
 ├── sw.js                      # Service worker: caché y funcionamiento sin conexión
 ├── _headers                   # Cabeceras HTTP del hosting
@@ -91,6 +91,7 @@ BAZARIX/
 │   ├── test_tema.js
 │   └── test_vistas.js
 ├── docs/
+│   ├── BAZARIX.md              # Contexto, funcionamiento y catálogo de paletas
 │   ├── ARBOL_PROYECTO.md        # Este mapa de carpetas y archivos
 │   ├── CAMBIOS_RECIENTES.md     # Resumen de cambios funcionales y visuales
 │   └── CHECKLIST_PUBLICACION.md # Verificaciones manuales antes de publicar

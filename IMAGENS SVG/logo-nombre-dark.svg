@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="160 0 380 130" width="380" height="130">
+  <text x="172" y="74" font-family="'Segoe UI', 'Inter', system-ui, sans-serif" font-size="64" font-weight="800" letter-spacing="5" fill="#e2f5f4">BAZARI</text>
+  <g transform="translate(472, 30)">
+    <polygon points="0,0 13,0 44,44 31,44" fill="#e2f5f4" />
+    <polygon points="31,0 44,0 13,44 0,44" fill="#2dd4bf" />
+  </g>
+  <text x="174" y="99" font-family="'Segoe UI', 'Inter', system-ui, sans-serif" font-size="13.5" font-weight="500" letter-spacing="2.4" fill="#7ab8b4">GESTIÓN DE BAZARES, FERIAS Y EVENTOS</text>
+</svg>

@@ -5,18 +5,17 @@ const assert = require("node:assert/strict");
 const { readAppHtml } = require("./html");
 const read = (p) => fs.readFileSync(p, "utf8");
 const t = (n) => console.log(`  ✓ ${n}`);
-const EXTERNO_OK = new Set(["BAZARIX-svg.svg"]);   // el icono no viaja en los paquetes de cambios
 
 // ── 1. index.html: todo lo que referencia existe y no falta ningún js ──
 const html = read("index.html");
 const appHtml = readAppHtml();
 const bootstrap = read("js/bootstrap.js");
 const locales = [
-  ...[...html.matchAll(/(?:src|href)="((?:js|css)\/[\w./-]+\.(?:js|css)|[\w.\-]+\.(?:webmanifest|svg))"/g)].map((m) => m[1]),
+  ...[...html.matchAll(/(?:src|href)="((?:js|css)\/[\w./-]+\.(?:js|css)|[\w.\-]+\.webmanifest|[^"]+\.svg)"/g)].map((m) => m[1]),
   ...[...html.matchAll(/data-html-include="([^"]+)"/g)].map((m) => m[1]),
   ...[...bootstrap.matchAll(/"(js\/[\w.-]+\.js)"/g)].map((m) => m[1]),
 ];
-locales.filter((f) => !EXTERNO_OK.has(f)).forEach((f) => assert.ok(fs.existsSync(f), `index.html referencia ${f} pero no existe`));
+locales.forEach((f) => assert.ok(fs.existsSync(f), `index.html referencia ${f} pero no existe`));
 const jsEnDisco = fs.readdirSync("js").filter((f) => f.endsWith(".js")).map((f) => `js/${f}`);
 jsEnDisco.forEach((f) => assert.ok(locales.includes(f), `${f} existe pero index.html no lo carga`));
 assert.ok(html.includes('rel="manifest"') && html.includes("serviceWorker.register") && appHtml.includes('id="modal-privacidad"') && appHtml.includes("openPrivacidad()"));
@@ -29,6 +28,7 @@ t("index.html y bootstrap cargan todos los js/css, los parciales, el manifest y 
 // ── 2. manifest ──
 const man = JSON.parse(read("manifest.webmanifest"));
 assert.ok(man.name && man.short_name && man.start_url && man.display === "standalone" && man.icons.length >= 1 && /^#[0-9a-f]{6}$/i.test(man.theme_color));
+assert.ok(fs.existsSync(man.icons[0].src), "el icono del manifest existe");
 t("manifest válido (instalable)");
 
 // ── 3. service worker ──
@@ -36,8 +36,9 @@ const swSrc = read("sw.js");
 const store = {}, handlers = {}, origin = "https://grupo.github.io";
 const key = (x) => new URL(typeof x === "string" ? x : x.url, origin + "/").href;
 class Resp { constructor(body, o = {}) { this.body = body; this.ok = o.ok !== false; this.type = o.type || "basic"; } clone() { return new Resp(this.body, this); } static error() { const r = new Resp("", { ok: false }); r.type = "error"; return r; } }
+const missingOptional = "optional-missing.svg";
 const cachesFake = {
-  open: async () => ({ put: async (r, v) => { store[key(r)] = v; }, add: async (u) => { if (u === "BAZARIX-svg.svg") throw new Error("404"); store[key(u)] = new Resp("shell:" + u); } }),
+  open: async () => ({ put: async (r, v) => { store[key(r)] = v; }, add: async (u) => { if (u === missingOptional) throw new Error("404"); store[key(u)] = new Resp("shell:" + u); } }),
   match: async (r) => store[key(r)],
   keys: async () => ["bazarix-v0", "bazarix-v6-5", "otra-app", "bazarix-v6-6"],
   delete: async (k) => { deleted.push(k); },
@@ -48,16 +49,18 @@ const sw = vm.createContext({ URL, Response: Resp, caches: cachesFake, Promise, 
   fetch: async (req) => { netCalls.push(req.url); if (!online) throw new Error("offline"); return new Resp("net:" + req.url); } });
 vm.runInContext(swSrc, sw);
 const shell = vm.runInContext("SHELL", sw);
-shell.filter((u) => !EXTERNO_OK.has(u) && u !== "./").forEach((u) => assert.ok(fs.existsSync(u), `SHELL lista ${u} pero no existe`));
-locales.filter((f) => !EXTERNO_OK.has(f)).forEach((f) => assert.ok(shell.includes(f), `${f} no está en el caché sin conexión`));
+shell.filter((u) => u !== "./").forEach((u) => assert.ok(fs.existsSync(u), `SHELL lista ${u} pero no existe`));
+locales.forEach((f) => assert.ok(shell.includes(f), `${f} no está en el caché sin conexión`));
+shell.push(missingOptional);
 const ev = async (type, arg) => { let p; handlers[type](Object.assign(arg || {}, { waitUntil: (x) => { p = x; }, respondWith: (x) => { p = x; } })); return p; };
 (async () => {
   await ev("install");
-  assert.ok(store[key("js/init.js")] && store[key("index.html")], "precachea la app");
-  assert.ok(!store[key("BAZARIX-svg.svg")], "un archivo ausente no tumba la instalación");
+  assert.ok(store[key("js/init.js")] && store[key("index.html")] && store[key("IMAGENS SVG/logo-simbolo.svg")] && store[key("IMAGENS SVG/logo-nombre.svg")], "precachea la app y las piezas transparentes del logo");
+  assert.ok(store[key("IMAGENS SVG/LOGO PARA PESTAÑAS .svg")] && store[key("IMAGENS SVG/imagen og.svg")], "precachea el favicon y la portada social");
+  assert.ok(!store[key(missingOptional)], "un archivo opcional ausente no tumba la instalación");
   await ev("activate");
   assert.deepEqual([...deleted].sort(), ["bazarix-v0", "bazarix-v6-5", "bazarix-v6-6"], "borra solo cachés viejos de BAZARIX");
-  t("SW: instala aunque falte un archivo y limpia solo sus cachés viejos");
+  t("SW: conserva logos transparentes, tolera ausencias opcionales y limpia cachés viejos");
 
   const get = (url, extra = {}) => ({ request: { method: "GET", url, mode: "no-cors", ...extra } });
   const post = { request: { method: "POST", url: "https://script.google.com/macros/s/x/exec" } };
