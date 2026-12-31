@@ -2,22 +2,29 @@
 const vm = require("node:vm");
 const fs = require("node:fs");
 const assert = require("node:assert/strict");
+const { readAppHtml } = require("./html");
 const read = (p) => fs.readFileSync(p, "utf8");
 const t = (n) => console.log(`  ✓ ${n}`);
 const EXTERNO_OK = new Set(["BAZARIX-svg.svg"]);   // el icono no viaja en los paquetes de cambios
 
 // ── 1. index.html: todo lo que referencia existe y no falta ningún js ──
 const html = read("index.html");
-const locales = [...html.matchAll(/(?:src|href)="((?:js|css)\/[\w./-]+\.(?:js|css)|[\w.\-]+\.(?:webmanifest|svg))"/g)].map((m) => m[1]);
+const appHtml = readAppHtml();
+const bootstrap = read("js/bootstrap.js");
+const locales = [
+  ...[...html.matchAll(/(?:src|href)="((?:js|css)\/[\w./-]+\.(?:js|css)|[\w.\-]+\.(?:webmanifest|svg))"/g)].map((m) => m[1]),
+  ...[...html.matchAll(/data-html-include="([^"]+)"/g)].map((m) => m[1]),
+  ...[...bootstrap.matchAll(/"(js\/[\w.-]+\.js)"/g)].map((m) => m[1]),
+];
 locales.filter((f) => !EXTERNO_OK.has(f)).forEach((f) => assert.ok(fs.existsSync(f), `index.html referencia ${f} pero no existe`));
 const jsEnDisco = fs.readdirSync("js").filter((f) => f.endsWith(".js")).map((f) => `js/${f}`);
 jsEnDisco.forEach((f) => assert.ok(locales.includes(f), `${f} existe pero index.html no lo carga`));
-assert.ok(html.includes('rel="manifest"') && html.includes("serviceWorker.register") && html.includes('id="modal-privacidad"') && html.includes("openPrivacidad()"));
+assert.ok(html.includes('rel="manifest"') && html.includes("serviceWorker.register") && appHtml.includes('id="modal-privacidad"') && appHtml.includes("openPrivacidad()"));
 const tailwindCss = read("css/tailwind.css");
 assert.ok(tailwindCss.includes("#app-shell .tw-min-w-0") && tailwindCss.includes("#app-shell .tw-w-full"), "Tailwind genera utilidades prefijadas y aisladas dentro de la app");
 assert.ok(tailwindCss.includes("min-width:1024px") && !tailwindCss.includes("font-family:ui-sans-serif"), "Tailwind conserva los breakpoints sin resetear el diseño actual");
-assert.ok(html.includes('class="map-side-panel tw-w-full lg:tw-w-[clamp(20rem,20vw,30rem)]"'), "el panel del plano se apila en tablet y móvil sin alterar su ancho en escritorio");
-t("index.html carga todos los js/css, el manifest, el service worker y el aviso de privacidad");
+assert.ok(appHtml.includes('class="map-side-panel tw-w-full lg:tw-w-[clamp(20rem,20vw,30rem)]"'), "el panel del plano se apila en tablet y móvil sin alterar su ancho en escritorio");
+t("index.html y bootstrap cargan todos los js/css, los parciales, el manifest y el service worker");
 
 // ── 2. manifest ──
 const man = JSON.parse(read("manifest.webmanifest"));

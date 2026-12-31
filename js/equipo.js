@@ -15,7 +15,6 @@ async function openEquipo() {
   if (!bz && !teamIsOwner()) { showToast("Abre un bazar primero", "error"); return; }
   _eq.bazarId = bz?.id || "";
   _eq.editingRole = null;
-  document.getElementById("settings-menu")?.classList.remove("open");
   _eqBody().innerHTML = `<p class="form-hint">Cargando…</p>`;
   openModal("modal-equipo");
   await refreshEquipo();

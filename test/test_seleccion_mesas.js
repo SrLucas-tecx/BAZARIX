@@ -2,6 +2,7 @@
 const vm = require("node:vm");
 const fs = require("node:fs");
 const assert = require("node:assert/strict");
+const { readAppHtml } = require("./html");
 
 const elements = {};
 const makeElement = (id) => {
@@ -123,7 +124,7 @@ canvas.handleMouseDown({ button: 0, worldX: 65, worldY: 5 });
 canvas.handleMouseUp({});
 canvas.setMode("zone");
 assert.equal(elements["btn-select-multiple"].attrs["aria-pressed"], "false", "al cambiar de modo se desactiva el botón");
-const html = fs.readFileSync("index.html", "utf8");
+const html = readAppHtml();
 assert.ok(!html.includes('data-mode="move"'), "no hay un modo Mover separado");
 assert.ok(html.includes('id="btn-snap-tables" aria-pressed="true"'), "Snap aparece activo por defecto junto a Numerar");
 assert.ok(html.indexOf('id="btn-snap-tables"') < html.indexOf("autoNumberTables()"), "Snap está junto a Numerar");

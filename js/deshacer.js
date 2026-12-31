@@ -91,6 +91,7 @@
     $("redo-btn").onclick = () => mover("adelante", "atras");
   }
   document.addEventListener("keydown", (e) => {
+    if (typeof e.key !== "string") return;
     const k = e.key.toLowerCase();
     if (!(e.ctrlKey || e.metaKey) || e.altKey || (k !== "z" && k !== "y")) return;
     if (!$("sec-mapa")?.classList.contains("active") || document.querySelector(".modal-overlay.open")

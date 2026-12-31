@@ -27,7 +27,8 @@ JSDOM.fromFile(path.resolve(process.argv[2] || "index.html"), { runScripts: "dan
     ok(d.querySelector(".cfg-preset.is-active strong").textContent.includes("Neón"), "la paleta activa queda marcada");
     w.cfgModo("light"); ok(!d.body.classList.contains("dark"), "modo claro");
     w.cfgModo("dark"); ok(d.body.classList.contains("dark"), "modo oscuro");
-    w.setThemeColor("#3b82f6"); ok(JSON.parse(w.localStorage.getItem("BAZARIX_TEMA")).principal === "#3b82f6" && w.getAccentColor().length >= 4, "el engrane rápido (⚙️) sigue funcionando y usa el mismo motor");
+    w.cfgColor("principal", "#3b82f6"); ok(JSON.parse(w.localStorage.getItem("BAZARIX_TEMA")).principal === "#3b82f6" && w.getAccentColor().length >= 4, "el color rápido se configura desde Apariencia");
+    ok(!d.getElementById("settings-menu") && d.getElementById("btn-settings").getAttribute("onclick") === "switchTab('config')", "el engrane abre Configuración sin una tarjeta emergente");
     w.cfgSetTab("interfaz"); w.cfgDensidad("compacta"); ok(d.documentElement.dataset.densidad === "compacta", "densidad compacta");
     w.cfgTamano("grande"); ok(d.documentElement.style.fontSize === "18px", "texto grande");
     w.cfgSetTab("datos"); ok(d.getElementById("config-body").textContent.includes("Almacenamiento"), "pestaña Datos y equipo");

@@ -2,6 +2,7 @@
 const vm = require("node:vm");
 const fs = require("node:fs");
 const assert = require("node:assert/strict");
+const { readAppHtml } = require("./html");
 
 const classes = new Set();
 const zone = {
@@ -51,7 +52,7 @@ context.handleImageDrop({
 }, () => assert.fail("no debe procesar archivos que no sean imágenes"));
 assert.equal(errors[0]?.type, "error", "avisa cuando el archivo no es una imagen");
 
-const html = fs.readFileSync("index.html", "utf8");
+const html = readAppHtml();
 assert.ok(html.includes("ondrop=\"handleImageDrop(event, handleFotoUpload)\""), "el formulario del expositor admite soltar fotos");
 assert.ok(html.includes("ondrop=\"handleImageDrop(event, handleLogoUpload)\""), "el logo del bazar admite soltar imágenes");
 assert.ok(html.includes("ondrop=\"handleImageDrop(event, handleFloorPlanUpload)\""), "el plano admite soltar una imagen de fondo");

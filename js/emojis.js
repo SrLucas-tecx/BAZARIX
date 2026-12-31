@@ -7,7 +7,7 @@ const AVAILABLE_EMOJIS = [
   "✅", "❌", "⚠️", "💰", "📅", "⏰", "🍰", "☕"
 ];
 
-document.addEventListener("DOMContentLoaded", () => {
+window.bazarixWhenDomReady(() => {
   const picker = document.getElementById("emoji-picker");
   const grid = document.getElementById("emoji-picker-grid");
   const hint = document.getElementById("emoji-picker-hint");

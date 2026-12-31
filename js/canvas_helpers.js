@@ -682,7 +682,7 @@ function setRibbonTab(tab) {
   try { localStorage.setItem("BAZARIX_RIBBON_TAB", tab); } catch {}
 }
 
-document.addEventListener("DOMContentLoaded", () => {
+window.bazarixWhenDomReady(() => {
   try {   // recuerda si la cuadrícula estaba oculta
     if (localStorage.getItem("BAZARIX_GRID") === "0") {
       bazaarCanvas.showGrid = false;

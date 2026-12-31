@@ -2,6 +2,7 @@
 const vm = require("node:vm");
 const fs = require("node:fs");
 const assert = require("node:assert/strict");
+const { readAppHtml } = require("./html");
 const read = (p) => fs.readFileSync(p, "utf8");
 const t = (n) => console.log(`  ✓ ${n}`);
 
@@ -50,15 +51,16 @@ const protegidos = [
   ["js/expositores.js", 'card-category keep-emoji'], ["js/expositores.js", '<td class="keep-emoji">${escapeHTML(catName)}'],
   ["js/plantillas.js", 'card-category keep-emoji'], ["js/plantillas.js", '<small class="keep-emoji">'],
   ["js/metricas.js", '<strong class="keep-emoji">${escapeHTML'], ["js/modales.js", '<span class="keep-emoji">${escapeHTML(c.emoji)}'],
-  ["index.html", 'id="modal-caracteristicas-list" class="subcategory-popup-list keep-emoji"'], ["index.html", 'class="emoji-picker keep-emoji" id="emoji-picker"'],
+  ["partials/modales.html", 'id="modal-caracteristicas-list" class="subcategory-popup-list keep-emoji"'], ["partials/modales.html", 'class="emoji-picker keep-emoji" id="emoji-picker"'],
   ["js/pdf.js", 'data-keep-emoji'], ["js/eventos.js", 'data-keep-emoji'],
 ];
 protegidos.forEach(([f, s]) => assert.ok(read(f).includes(s), `${f}: falta proteger → ${s}`));
 t("los emojis que elige el usuario (selector, categorías, características) y los PDF están protegidos");
 
 // ── Cableado ──
-const html = read("index.html");
-assert.ok(html.indexOf("js/iconos_data.js") < html.indexOf("js/iconos.js") && html.indexOf("js/iconos.js") < html.indexOf("js/init.js"), "orden: datos → motor → init");
+const html = readAppHtml();
+const bootstrap = read("js/bootstrap.js");
+assert.ok(bootstrap.indexOf('"js/iconos_data.js"') < bootstrap.indexOf('"js/iconos.js"') && bootstrap.indexOf('"js/iconos.js"') < bootstrap.indexOf('"js/init.js"'), "orden: datos → motor → init");
 assert.ok(html.includes('href="css/iconos.css"'));
 assert.ok(read("sw.js").includes("js/iconos.js") && read("sw.js").includes("js/iconos_data.js") && read("sw.js").includes("css/iconos.css"), "disponible sin conexión");
 const css = read("css/iconos.css"); assert.equal(css.split("{").length, css.split("}").length);

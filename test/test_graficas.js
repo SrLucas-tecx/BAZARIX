@@ -2,6 +2,7 @@
 const vm = require("node:vm");
 const fs = require("node:fs");
 const assert = require("node:assert/strict");
+const { readAppHtml } = require("./html");
 const read = (path) => fs.readFileSync(path, "utf8");
 
 const elements = {}, documentListeners = {}, charts = [];
@@ -137,7 +138,7 @@ assert.equal(elements["chart-asistencia-value"].textContent, "0%");
 assert.equal(elements["chart-asistencia-track"].attributes["aria-valuenow"], "0");
 console.log("  ✓ estados vacíos y actualización sin gráficas obsoletas");
 
-const html = read("index.html");
+const html = readAppHtml();
 for (const type of ["categorias", "pagos", "asistencia", "confirmacion"]) {
   assert.ok(html.includes(`openChartDetails('${type}')`), `la tarjeta ${type} tiene acceso al detalle`);
 }

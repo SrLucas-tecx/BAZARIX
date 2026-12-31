@@ -1,30 +1,61 @@
-// Prueba de storage.js sin navegador:  node test_storage.js
-const store = {};
-global.localStorage = { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => delete store[k] };
-const { Sync, TeamAdapter, StorageAdapter, STORAGE_KEY, TEAM_CACHE_KEY, DemoTransport } = require("../js/storage.js");
+// Prueba de storage.js sin navegador: node test/test_storage.js
+const vm = require("node:vm");
+const fs = require("node:fs");
 const assert = require("node:assert/strict");
+const read = (path) => fs.readFileSync(path, "utf8");
+const store = {};
+const seen = [];
+const context = vm.createContext({
+  console, Date, Math, JSON, setTimeout, clearTimeout, Promise, navigator: { onLine: true }, __seen: seen,
+  localStorage: {
+    getItem: (key) => (key in store ? store[key] : null),
+    setItem: (key, value) => { store[key] = String(value); },
+    removeItem: (key) => { delete store[key]; },
+  },
+});
+["js/storage.js", "js/team_core.js", "js/state.js", "js/sync_rows.js"]
+  .forEach((path) => vm.runInContext(read(path), context, { filename: path }));
+
+const run = (code) => vm.runInContext(code, context);
+const json = (expression) => JSON.parse(run(`JSON.stringify(${expression})`));
+const STORAGE_KEY = "EXPOSITORES_APP_STATE", TEAM_CACHE_KEY = "EXPOSITORES_APP_STATE__team";
+
 (async () => {
-  const seen = []; Sync.on((s) => seen.push(s.status));
+  run("Sync.on((status) => __seen.push(status.status))");
+
   // local
-  assert.equal(StorageAdapter.mode(), "local");
-  assert.equal(StorageAdapter.save({ a: 1 }), true);
-  assert.deepEqual(JSON.parse(StorageAdapter.load()), { a: 1 });
-  assert.ok(store[STORAGE_KEY]); assert.equal(Sync.status, "saved");
+  assert.equal(run("StorageAdapter.mode()"), "local");
+  assert.equal(run("StorageAdapter.save({ a: 1 })"), true);
+  assert.deepEqual(json("JSON.parse(StorageAdapter.load())"), { a: 1 });
+  assert.ok(store[STORAGE_KEY]);
+  assert.equal(run("Sync.status"), "saved");
+
   // team
   store.BAZARIX_STORAGE_MODE = "team";
-  Object.assign(TeamAdapter, { minSavingMs: 0, debounceMs: 5 }); DemoTransport.latency = () => 5;
-  assert.equal(StorageAdapter.load(), null, "los modos no se mezclan");
-  StorageAdapter.save({ b: 1 }); assert.equal(Sync.status, "pending");
+  run("TeamAdapter.minSavingMs = 0; TeamAdapter.debounceMs = 5; DemoTransport.latency = () => 5");
+  assert.equal(run("StorageAdapter.load()"), null, "los modos no se mezclan");
+  const categoryId = run("AppState.categorias[0].id");
+  run('AppState.categorias[0].nombre = "Categoría sincronizada"; StorageAdapter.save(AppState)');
+  assert.equal(run("Sync.status"), "pending");
   assert.ok(store[TEAM_CACHE_KEY], "cache local inmediato");
-  await new Promise((r) => setTimeout(r, 60));
-  assert.equal(Sync.status, "saved"); assert.deepEqual(JSON.parse(store.BAZARIX_DEMO_REMOTE), { b: 1 });
+  await new Promise((resolve) => setTimeout(resolve, 60));
+  assert.equal(run("Sync.status"), "saved");
+  const firstRemote = JSON.parse(store.BAZARIX_DEMO_DB).rows.find((row) => row.key === `categorias:${categoryId}`);
+  assert.equal(JSON.parse(firstRemote.json).nombre, "Categoría sincronizada");
   assert.ok(seen.includes("saving"));
+
   // fallo y reintento (backoff 2 s)
-  store.BAZARIX_DEMO_FAIL = "1"; const st = { b: 2 };
-  StorageAdapter.save(st); await new Promise((r) => setTimeout(r, 60));
-  assert.equal(Sync.status, "error"); assert.equal(TeamAdapter.dirty, true);
-  store.BAZARIX_DEMO_FAIL = "0"; st.b = 3;           // cambio mientras estaba en error: se manda lo último
-  await TeamAdapter.flush();
-  assert.equal(Sync.status, "saved"); assert.deepEqual(JSON.parse(store.BAZARIX_DEMO_REMOTE), { b: 3 });
-  console.log("TODO OK", seen.join(">")); process.exit(0);
-})().catch((e) => { console.error("FALLA", e); process.exit(1); });
+  store.BAZARIX_DEMO_FAIL = "1";
+  run('AppState.categorias[0].nombre = "Cambio pendiente"; StorageAdapter.save(AppState)');
+  await new Promise((resolve) => setTimeout(resolve, 60));
+  assert.equal(run("Sync.status"), "error");
+  assert.equal(run("TeamAdapter.dirty"), true);
+  store.BAZARIX_DEMO_FAIL = "0";
+  run('AppState.categorias[0].nombre = "Último cambio";');
+  await run("TeamAdapter.flush()");
+  assert.equal(run("Sync.status"), "saved");
+  const finalRemote = JSON.parse(store.BAZARIX_DEMO_DB).rows.find((row) => row.key === `categorias:${categoryId}`);
+  assert.equal(JSON.parse(finalRemote.json).nombre, "Último cambio");
+  console.log("TODO OK", seen.join(">"));
+  process.exit(0);
+})().catch((error) => { console.error("FALLA", error); process.exit(1); });

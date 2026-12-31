@@ -2,6 +2,7 @@
 const vm = require("node:vm");
 const fs = require("node:fs");
 const assert = require("node:assert/strict");
+const { readAppHtml } = require("./html");
 
 const elements = {
   "exp-color-swatches": { innerHTML: "" },
@@ -53,7 +54,7 @@ delete saved.BAZARIX_EXP_COLOR_LAST;
 vm.runInContext("loadLastExpositorColor()", context);
 assert.equal(elements["exp-color"].value, "#e57c23", "usa el color principal del tema activo si aún no hay selección guardada");
 
-const html = fs.readFileSync("index.html", "utf8");
+const html = readAppHtml();
 assert.ok(html.includes('id="exp-color" class="exp-color-input"'), "conserva el selector de color personalizado");
 
 console.log("TODO OK: paletas BAZARIX y persistencia del último color");

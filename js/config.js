@@ -3,12 +3,18 @@
  * Pantalla «Configuración» (engrane junto a Catálogos). Pestañas:
  *   Apariencia · modo claro/oscuro/automático, paletas, colores base y tonalidades (usa tema.js)
  *   Interfaz   · vista de Expositores, tamaño de texto y densidad
- *   Datos y equipo · almacenamiento Local/Equipo, respaldo y privacidad (atajos a lo que ya existe)
+ *   Datos y equipo · almacenamiento Local/Equipo, respaldo y privacidad
  * Las preferencias de aspecto se guardan en ESTE dispositivo (no se suben al equipo).
- * Dependencias: tema.js, utils.js, ui.js (switchTab, _refreshThemeDependents, renderSettingsMenu), expositores.js (setExpositorView)
+ * Dependencias: tema.js, utils.js, ui.js (switchTab, _refreshThemeDependents), expositores.js (setExpositorView)
  */
 const _cfg = { tab: "apariencia" };
 const CFG_TABS = [{ id: "apariencia", label: "Apariencia" }, { id: "interfaz", label: "Interfaz" }, { id: "datos", label: "Datos y equipo" }];
+const CFG_QUICK_COLORS = [
+  { hex: "#0d9488", nombre: "Verde azulado" }, { hex: "#3b82f6", nombre: "Azul" },
+  { hex: "#6366f1", nombre: "Índigo" },        { hex: "#8b5cf6", nombre: "Violeta" },
+  { hex: "#ec4899", nombre: "Rosa" },          { hex: "#ef4444", nombre: "Rojo" },
+  { hex: "#ea580c", nombre: "Naranja" },       { hex: "#16a34a", nombre: "Verde" }
+];
 const _cfgBody = () => document.getElementById("config-body");
 
 function renderConfig() {
@@ -87,8 +93,35 @@ function _cfgAvisoHTML() {
   return l.ajustadoClaro || l.ajustadoOscuro
     ? `ℹ️ Para que se lea bien, el color principal se matiza un poco en modo ${[l.ajustadoClaro && "claro", l.ajustadoOscuro && "oscuro"].filter(Boolean).join(" y ")}.` : "";
 }
+function _cfgColoresRapidosHTML(selected = TEMA.actual.principal) {
+  return CFG_QUICK_COLORS.map((c) => {
+    const active = selected.toLowerCase() === c.hex;
+    return `<button type="button" class="color-swatch ${active ? "is-selected" : ""}" style="background:${c.hex}"
+      onclick="cfgColor('principal','${c.hex}')" aria-label="${c.nombre}" aria-pressed="${active}" title="${c.nombre}"></button>`;
+  }).join("");
+}
+function _cfgColorBazarHTML(bazaar) {
+  if (!bazaar) return "";
+  const selected = String(bazaar.color || "").toLowerCase();
+  const bazaarId = escapeHTML(JSON.stringify(String(bazaar.id)));
+  const colors = CFG_QUICK_COLORS.map((c) => {
+    const active = selected === c.hex;
+    return `<button type="button" class="color-swatch ${active ? "is-selected" : ""}" style="background:${c.hex}"
+      onclick="setActiveBazaarColor('${c.hex}')" aria-label="${c.nombre}" aria-pressed="${active}" title="${c.nombre}"></button>`;
+  }).join("");
+  return `<div class="chart-card cfg-card">
+    <h3>Color del bazar activo</h3>
+    <p class="form-hint" style="margin-top:0;">Elige un color para identificar «${escapeHTML(bazaar.name)}» en Inicio y Mis Bazares.</p>
+    <div class="color-palette" role="group" aria-label="Colores rápidos del bazar">${colors}</div>
+    <div class="cfg-actions">
+      <button type="button" class="btn-secondary btn-sm" onclick="setActiveBazaarColor('')">Sin color</button>
+      <button type="button" class="btn-secondary btn-sm" onclick="openBazaarColorModal(${bazaarId})">🎨 Más colores…</button>
+    </div>
+  </div>`;
+}
 function _cfgApariencia() {
   const t = TEMA.actual, modo = TEMA.modoGuardado();
+  const bazaar = getActiveBazaar();
   return `
     <div class="chart-card cfg-card">
       <h3>Modo</h3>
@@ -104,6 +137,7 @@ function _cfgApariencia() {
       <div class="chart-card cfg-card">
         <h3>Colores de la interfaz</h3>
         <p class="form-hint" style="margin:-8px 0 12px;">Elige 3 colores base; el resto se calcula solo.</p>
+        <div class="color-palette" id="cfg-quick-colors" role="group" aria-label="Colores rápidos de la interfaz">${_cfgColoresRapidosHTML()}</div>
         <div class="cfg-colors">
           <label class="cfg-color"><span class="cfg-color-name">Fondo</span><span class="cfg-color-desc">Matiz de fondos, tarjetas y bordes</span>
             <input type="color" id="cfg-c-fondo" value="${t.fondo || "#0d9488"}" oninput="cfgColor('fondo', this.value)" aria-label="Color de fondo"></label>
@@ -127,18 +161,18 @@ function _cfgApariencia() {
         <p class="form-hint" style="margin:-8px 0 12px;">Así se ve la paleta en el modo actual.</p>
         <div id="cfg-tonos" class="cfg-tonos">${_cfgTonosHTML()}</div>
       </div>
-    </div>`;
+    </div>
+    ${_cfgColorBazarHTML(bazaar)}`;
 }
 
 function _cfgRefrescarVivo() {   // sin volver a dibujar los selectores de color (así no se cierran mientras eliges)
   const set = (id, h) => { const el = document.getElementById(id); if (el) el.innerHTML = h; };
-  set("cfg-presets", _cfgPresetsHTML()); set("cfg-tonos", _cfgTonosHTML()); set("cfg-aviso", _cfgAvisoHTML());
+  set("cfg-presets", _cfgPresetsHTML()); set("cfg-quick-colors", _cfgColoresRapidosHTML()); set("cfg-tonos", _cfgTonosHTML()); set("cfg-aviso", _cfgAvisoHTML());
   _cfgActualizarCodigosTonos();
   set("cfg-fondo-nota", TEMA.actual.fondo ? "" : "El fondo usa los tonos originales de la app.");
 }
 function _cfgAplicado() {
   if (typeof _refreshThemeDependents === "function") _refreshThemeDependents();
-  if (typeof renderSettingsMenu === "function") renderSettingsMenu();
 }
 function cfgModo(m) { TEMA.setModo(m); _cfgAplicado(); renderConfig(); }
 function cfgPreset(id) { TEMA.aplicarPreset(id); _cfgAplicado(); renderConfig(); }
@@ -183,13 +217,17 @@ function cfgDensidad(v) { TEMA.setPrefs({ densidad: v }); renderConfig(); }
 
 // ── Datos y equipo ──
 function _cfgDatos() {
-  const modo = StorageAdapter.mode(), hayBazar = Boolean(getActiveBazaar());
+  const modo = StorageAdapter.mode(), bazaar = getActiveBazaar(), hayBazar = Boolean(bazaar);
   const btn = (txt, fn, off) => `<button type="button" class="btn-secondary btn-sm" ${off ? "disabled" : ""} onclick="${fn}">${txt}</button>`;
+  const storageDescription = modo !== "team" ? "Local: tus datos viven solo en este navegador."
+    : teamConfig()?.type === "demo" ? "Equipo (demo): la sincronización se simula en este navegador."
+      : "Equipo: tus cambios se sincronizan con la hoja de Google de tu grupo.";
   return `
     <div class="chart-card cfg-card">
       <h3>Almacenamiento</h3>
       ${_cfgSeg([["local", "💻 Local"], ["team", "👥 Equipo"]], modo, "setStorageMode")}
-      <p class="form-hint">${modo === "team" ? "Equipo: tus cambios se sincronizan con la hoja de Google de tu grupo." : "Local: tus datos viven solo en este navegador."}</p>
+      <p class="form-hint">${storageDescription}</p>
+      ${modo === "team" ? `<p class="form-hint">Tu rol${bazaar ? " en este bazar" : ""}: <strong>${escapeHTML(teamRoleFor(bazaar?.id)?.rolNombre || (teamIsOwner() ? "Dueño de la hoja" : "—"))}</strong></p>` : ""}
       <div class="cfg-storage-usage">
         <div class="cfg-storage-usage-heading"><strong>Espacio usado por BAZARIX</strong><span id="cfg-storage-usage-text" aria-live="polite">Calculando…</span></div>
         <div id="cfg-storage-meter" class="cfg-storage-meter" role="meter" aria-label="Uso del almacenamiento de BAZARIX" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
