@@ -2,6 +2,7 @@
 const vm = require("node:vm");
 const fs = require("node:fs");
 const assert = require("node:assert/strict");
+const { readAppHtml } = require("./html");
 const read = (p) => fs.readFileSync(p, "utf8");
 const t = (n) => console.log(`  ✓ ${n}`);
 function runTrustedCode(code, context) {
@@ -96,7 +97,9 @@ t("preferencias de tamaño de texto y densidad");
 // ── Pantalla de Configuración ──
 const appState = { expositorView: "compact" };
 const c2 = vm.createContext({ console, JSON, escapeHTML: (s) => String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;"), document: { getElementById: (id) => els[id] || mkEl(id) },
-  AppState: appState, StorageAdapter: { mode: () => "team" }, getActiveBazaar: () => ({ id: "b" }), teamIsOwner: () => false, setExpositorView(v) { appState.expositorView = v; }, saveState() {},
+  AppState: appState, StorageAdapter: { mode: () => "team" }, getActiveBazaar: () => ({ id: "b", name: "Bazar", color: "#3b82f6" }),
+  teamConfig: () => ({ type: "demo" }), teamRoleFor: () => ({ rolNombre: "Admin" }), teamIsOwner: () => false,
+  setActiveBazaarColor() {}, openBazaarColorModal() {}, setExpositorView(v) { appState.expositorView = v; }, saveState() {},
   showToast() {}, TEMA: run("TEMA") });
 runTrustedCode(read("js/config.js"), c2);
 const R = (c) => runTrustedCode(c, c2);
@@ -104,6 +107,10 @@ R("renderConfig()");
 let h = els["config-body"].innerHTML;
 for (const s of ["Apariencia", "Interfaz", "Datos y equipo", "Modo", "Paletas predeterminadas", "Colores de la interfaz", "Tonalidades", "Botón de ejemplo", "Restablecer colores", "cfg-c-principal", "Atardecer", "Neón frambuesa"]) assert.ok(h.includes(s), `Apariencia: falta ${s}`);
 assert.equal(h.split('<button type="button" class="cfg-preset ').length - 1, P.length, "una tarjeta por paleta");
+const quickColors = h.match(/id="cfg-quick-colors"[^>]*>([\s\S]*?)<\/div>/)?.[1] || "";
+assert.equal((quickColors.match(/class="color-swatch/g) || []).length, 8, "la configuración conserva los colores rápidos de interfaz");
+assert.equal((h.match(/class="color-swatch/g) || []).length, 16, "el bazar activo también conserva sus colores rápidos");
+assert.ok(h.includes("Color del bazar activo") && h.includes("Más colores…"), "el color del bazar activo queda en Apariencia");
 assert.equal((h.match(/class="cfg-tono"/g) || []).length, 15, "las tonalidades ocupan las 15 casillas");
 assert.equal((h.match(/class="cfg-tono-code"/g) || []).length, 15, "cada tonalidad incluye su código de color");
 assert.equal(R('_cfgColorCode("rgb(16, 185, 129)")'), "#10b981", "el RGB calculado se muestra en hexadecimal");
@@ -133,15 +140,18 @@ R("cfgDensidad('compacta')"); assert.equal(J("TEMA.prefs()").densidad, "compacta
 t("Interfaz: vista de Expositores, tamaño de texto y densidad");
 R("cfgSetTab('datos')"); h = els["config-body"].innerHTML;
 for (const s of ["Almacenamiento", "Sincronizar ahora", "Miembros y roles", "Respaldo", "Importar", "Aviso de privacidad", "exportarJSON()"]) assert.ok(h.includes(s), `Datos: falta ${s}`);
+assert.ok(h.includes("Equipo (demo)") && h.includes("Admin"), "Datos y equipo muestra el tipo de conexión y el rol");
 t("Datos y equipo: almacenamiento, respaldo y privacidad");
 
 // ── Cableado ──
-const html = read("index.html");
+const html = readAppHtml();
+const bootstrap = read("js/bootstrap.js");
 assert.ok(html.lastIndexOf('rel="stylesheet"') < html.indexOf('src="js/tema.js"') && html.indexOf('src="js/tema.js"') < html.indexOf("</head>"), "tema.js va al final del <head>, después de las hojas de estilo");
-assert.ok(html.includes('href="css/tema.css"') && html.includes('src="js/config.js"') && html.includes('id="sec-config"') && html.includes("switchTab('config')"));
+assert.ok(html.includes('href="css/tema.css"') && bootstrap.includes('"js/config.js"') && html.includes('id="sec-config"') && html.includes("switchTab('config')"));
+assert.ok(html.includes('id="btn-settings" onclick="switchTab(\'config\')"') && !html.includes('id="settings-menu"'), "el engrane abre Configuración sin duplicar preferencias");
 assert.ok(html.indexOf("switchTab('categorias')") < html.indexOf("switchTab('config')"), "el engrane va junto a Catálogos");
 assert.ok(!html.includes("BAZARIX_THEME_ACCENT"), "ya no queda el script viejo del color en el <head>");
-assert.ok(read("js/bazaars.js").includes('"config"]') && read("js/ui.js").includes('renderConfig()') && read("js/ui.js").includes("TEMA.cambiar"));
+assert.ok(read("js/bazaars.js").includes('"config"]') && read("js/config.js").includes("_refreshThemeDependents") && read("js/config.js").includes("TEMA.cambiar"));
 ["js/tema.js", "js/config.js", "css/tema.css"].forEach((f) => assert.ok(read("sw.js").includes(f), `${f} disponible sin conexión`));
 const tcss = read("css/tema.css"); assert.equal(tcss.split("{").length, tcss.split("}").length);
 assert.ok(tcss.includes(".canvas-mode-btn.active:not(.toggle-switch-btn)"), "los interruptores activos conservan el color legible sobre fondo transparente");

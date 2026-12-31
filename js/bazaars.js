@@ -598,10 +598,11 @@ function saveBazaarColor() {
   renderBazaresTabla();
   renderBazaarHome();
   closeModal("modal-color-bazar");
+  if (document.body.dataset.tab === "config" && typeof renderConfig === "function") renderConfig();
   showToast(bz.color ? "🎨 Color del bazar actualizado" : "Color del bazar quitado");
 }
 
-/** Cambia el color del bazar activo desde el engranaje ⚙️ ("" = sin color). */
+/** Cambia el color del bazar activo desde Configuración ("" = sin color). */
 function setActiveBazaarColor(hex) {
   const bz = getActiveBazaar();
   if (!bz) return;
@@ -609,7 +610,7 @@ function setActiveBazaarColor(hex) {
   saveState();
   renderBazaresTabla();
   renderBazaarHome();
-  if (typeof renderSettingsMenu === "function") renderSettingsMenu();
+  if (document.body.dataset.tab === "config" && typeof renderConfig === "function") renderConfig();
 }
 
 // Upload de logo/imagen del bazar

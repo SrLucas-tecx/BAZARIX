@@ -1,0 +1,1479 @@
+<!-- ═══════════════════════════════════════════════════════════════════
+     # FAB — Botón flotante de acción rápida
+═══════════════════════════════════════════════════════════════════ -->
+<div class="fab-social-container">
+  <div id="fab-social-menu" class="fab-add-menu" aria-hidden="true">
+    <a class="fab-add-item" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">📸 Instagram</a>
+    <a class="fab-add-item" href="https://docs.google.com/forms/" target="_blank" rel="noopener noreferrer">📝 Google Forms</a>
+  </div>
+  <button class="fab fab-social" onclick="toggleSocialFabMenu()" title="Redes y formularios" aria-label="Abrir Instagram y Google Forms">🔗</button>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     # MODALES — Todas las ventanas emergentes
+     Se abren/cierran con openModal(id) / closeModal(id) en Core.js
+═══════════════════════════════════════════════════════════════════ -->
+
+<!-- # MODAL: NUEVO / EDITAR EXPOSITOR
+     Nuevos campos: Adelanto (exp-adelanto) + Fecha Límite (exp-fecha-limite)
+     [EDITABLE: agrega campos al form y a saveExpositorHandler() en Core.js]
+-->
+<!-- Ventana «Ver más» de un expositor (va ANTES de las demás ventanas para que éstas se abran encima) -->
+<div id="modal-expositor-detalle" class="modal-overlay">
+  <div class="modal-box modal-box-wide">
+    <div class="modal-header">
+      <h2 class="modal-title" id="expositor-detalle-title">Expositor</h2>
+      <button type="button" class="modal-close" aria-label="Cerrar" onclick="closeModal('modal-expositor-detalle')">✕</button>
+    </div>
+    <div class="modal-body" id="expositor-detalle-body"></div>
+  </div>
+</div>
+
+<div id="modal-expositor" class="modal-overlay">
+  <div class="modal-box modal-box-wide expositor-wizard-modal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="modal-exp-title">Nuevo Expositor</h2>
+      <button type="button" class="modal-close" aria-label="Cerrar" onclick="closeModal('modal-expositor')">✕</button>
+    </div>
+    <form id="form-expositor" novalidate onsubmit="saveExpositorHandler(event, syncExpositorFormData())">
+      <input type="hidden" id="exp-id">
+      <div class="modal-body">
+        <div class="form-group" id="exp-photo-group">
+          <label class="form-label" for="exp-foto-file">Foto de Perfil / Logotipo</label>
+          <div class="avatar-upload-area image-drop-target"
+               role="button" tabindex="0" aria-label="Seleccionar foto de perfil o logotipo"
+               onclick="document.getElementById('exp-foto-file').click()"
+               onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();document.getElementById('exp-foto-file').click();}"
+               ondragover="handleImageDragOver(event)" ondragleave="handleImageDragLeave(event)"
+               ondrop="handleImageDrop(event, handleFotoUpload)">
+            <div class="avatar-preview-lg" id="avatar-preview-box">📷</div>
+            <div class="avatar-upload-hint">Clic o arrastra una imagen aquí</div>
+            <input type="file" id="exp-foto-file" accept="image/*"
+                   style="display:none" onchange="handleFotoUpload(event)">
+          </div>
+          <input type="hidden" id="exp-foto-base64">
+        </div>
+
+        <ol class="exp-wizard-steps" aria-label="Progreso del registro">
+          <li class="exp-wizard-step is-current" data-wizard-indicator="1" aria-current="step">
+            <button type="button" class="exp-wizard-step-number" aria-label="Ir al paso 1: Identidad" onclick="goToExpositorWizardStep(1)">1</button><small>Identidad</small>
+          </li>
+          <li class="exp-wizard-step" data-wizard-indicator="2">
+            <button type="button" class="exp-wizard-step-number" aria-label="Ir al paso 2: Logística" onclick="goToExpositorWizardStep(2)">2</button><small>Logística</small>
+          </li>
+          <li class="exp-wizard-step" data-wizard-indicator="3">
+            <button type="button" class="exp-wizard-step-number" aria-label="Ir al paso 3: Costos y pagos" onclick="goToExpositorWizardStep(3)">3</button><small>Costos y pagos</small>
+          </li>
+          <li class="exp-wizard-step" data-wizard-indicator="4">
+            <button type="button" class="exp-wizard-step-number" aria-label="Ir al paso 4: Resumen" onclick="goToExpositorWizardStep(4)">4</button><small>Resumen</small>
+          </li>
+        </ol>
+
+        <section class="exp-wizard-panel" data-wizard-step="1" aria-labelledby="exp-step-title-1">
+          <h3 class="exp-wizard-title" id="exp-step-title-1" tabindex="-1">Identidad y contacto</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="exp-nombre">Nombre Completo *</label>
+              <input type="text" id="exp-nombre" class="form-input" required placeholder="Ej. Ana García">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="exp-negocio">Nombre del Negocio / Marca *</label>
+              <input type="text" id="exp-negocio" class="form-input" required placeholder="Ej. Joyería Artesanal">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" id="exp-categoria-label" for="exp-categoria-picker">Categoría</label>
+              <button type="button" id="exp-categoria-picker" class="table-owner-picker"
+                      aria-labelledby="exp-categoria-label" aria-haspopup="dialog" aria-expanded="false"
+                      onclick="openCategoryPicker('exp-categoria','exp-categoria-picker')">
+                <span class="table-owner-picker-value">Sin categoría</span>
+                <svg class="table-owner-picker-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+              </button>
+              <select id="exp-categoria" class="table-owner-native-select" hidden tabindex="-1" aria-hidden="true"></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">¿Tiene características?</label>
+              <div class="form-switch">
+                <span class="switch-label">Etiquetas extra del negocio</span>
+                <label class="switch" aria-label="¿Tiene características?">
+                  <input type="checkbox" id="exp-tiene-caracteristicas" onchange="updateExpositorCaracteristicas()">
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+          <div class="form-group" id="exp-caracteristicas-group" hidden>
+            <label class="form-label">Características del negocio</label>
+            <div id="exp-caracteristicas-picker" class="caract-picker"></div>
+            <p class="form-hint" id="exp-caracteristicas-hint" aria-live="polite"></p>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="exp-tel">Teléfono</label>
+              <input type="tel" id="exp-tel" class="form-input" placeholder="Ej. 55-1234-5678">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="exp-email">Correo Electrónico</label>
+              <input type="email" id="exp-email" class="form-input" placeholder="correo@ejemplo.com">
+            </div>
+          </div>
+        </section>
+
+        <section class="exp-wizard-panel" data-wizard-step="2" aria-labelledby="exp-step-title-2" hidden>
+          <h3 class="exp-wizard-title" id="exp-step-title-2" tabindex="-1">Detalles logísticos</h3>
+
+          <!-- Espacio: se acomoda solo (si es media mesa, desaparece «Mesas solicitadas» y las demás ocupan su lugar) -->
+          <div class="exp-fields-3">
+            <div class="form-group">
+              <label class="form-label" for="exp-mesa-tipo">Tipo de espacio</label>
+              <select id="exp-mesa-tipo" class="form-select" onchange="updateExpositorMesaTipo(true)">
+                <option value="completa">Mesa(s) completa(s)</option>
+                <option value="media">Media mesa</option>
+              </select>
+            </div>
+            <div class="form-group" id="exp-mesas-group">
+              <label class="form-label" for="exp-mesas-cantidad">Mesas solicitadas *</label>
+              <select id="exp-mesas-cantidad" class="form-select" required onchange="toggleOtherTableCount();applySuggestedBaseCost(true)">
+                <option value="1">1 mesa</option>
+                <option value="2">2 mesas</option>
+                <option value="3">3 mesas</option>
+                <option value="4">4 mesas</option>
+                <option value="5">5 mesas</option>
+                <option value="otro">Otro</option>
+              </select>
+              <input type="number" id="exp-mesas-otro" class="form-input" min="1" step="1" oninput="updateExpositorTableSelection();applySuggestedBaseCost(true)"
+                     placeholder="Cantidad de mesas" style="display:none;margin-top:8px;">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="exp-sillas-por-mesa">Sillas por mesa</label>
+              <input type="number" id="exp-sillas-por-mesa" class="form-input" min="0" step="1" value="2" oninput="updateExpositorChairPreview()">
+            </div>
+          </div>
+          <p class="form-hint exp-compact-hint">La media mesa se comparte con otro expositor (máximo 2 por mesa) y usa el precio global de media mesa. Las sillas por mesa se ajustan sin cambiar el costo.</p>
+
+          <!-- Color en el plano: interruptor + paleta en una sola línea -->
+          <div class="form-group exp-color-row">
+            <label class="form-label">Color en el plano</label>
+            <div class="exp-color-line">
+              <label class="switch" aria-label="Usar un color propio en el plano">
+                <input type="checkbox" id="exp-color-enabled" onchange="updateExpositorColorFields()">
+                <span class="slider"></span>
+              </label>
+              <span class="exp-color-note">Usar color propio <small>(si no, se usa el de su categoría)</small></span>
+              <div id="exp-color-swatches" class="exp-color-swatches" hidden></div>
+              <input type="color" id="exp-color" class="exp-color-input" value="#0d9488" title="Otro color" aria-label="Otro color en el plano" oninput="pickExpositorColor(this.value)" hidden>
+            </div>
+          </div>
+
+          <div class="form-group" id="exp-dias-group" hidden>
+            <label class="form-label">Días de participación</label>
+            <div class="form-switch">
+              <span class="switch-label">Participa todos los días del evento</span>
+              <label class="switch" aria-label="Participa todos los días del evento">
+                <input type="checkbox" id="exp-todos-dias" checked onchange="updateExpositorDias(true)">
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div id="exp-dias-picker" class="caract-picker" style="margin-top:var(--space-2);" hidden></div>
+            <p class="form-hint" id="exp-dias-hint" aria-live="polite"></p>
+          </div>
+
+          <!-- Staff: tres campos en una fila -->
+          <div class="exp-fields-3">
+            <div class="form-group">
+              <label class="form-label" for="exp-area-encargada">Área encargada (Staff)</label>
+              <select id="exp-area-encargada" class="form-select" onchange="updateExpositorAreaStaff()">
+                <option value="">Selecciona un área de Staff</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="exp-encargado">Persona encargada</label>
+              <select id="exp-encargado" class="form-select" disabled>
+                <option value="">Primero elige un área</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Sillas asignadas</label>
+              <div id="exp-sillas-total" class="form-input" aria-live="polite" aria-readonly="true">2</div>
+            </div>
+          </div>
+
+          <!-- Mesas del plano: a todo lo ancho (caben más por fila y casi no sobra espacio) -->
+          <div class="form-group">
+            <div class="exp-picker-head">
+              <div class="exp-table-picker-headline">
+                <span class="form-label">Mesas asignadas en el plano (opcional)</span>
+                <div class="form-switch exp-table-assignment-switch">
+                  <span class="switch-label">¿Quieres asignar mesa ahora?</span>
+                  <label class="switch" aria-label="¿Quieres asignar mesa ahora?">
+                    <input type="checkbox" id="exp-asignar-mesa-ahora" aria-controls="exp-table-assignment-content"
+                           onchange="toggleExpositorTableSection(this.checked)">
+                    <span class="slider"></span>
+                  </label>
+                </div>
+              </div>
+              <label class="check-inline"><input type="checkbox" id="exp-ocultar-ocupadas" checked onchange="refreshExpositorTablePicker()"> Ocultar mesas ocupadas</label>
+            </div>
+            <div id="exp-table-assignment-content" hidden>
+              <div id="exp-ubicacion" class="form-input exp-table-picker">
+                <span class="form-hint">Selecciona las mesas que pidió este expositor.</span>
+              </div>
+              <p class="form-hint" id="exp-table-assignment-hint" aria-live="polite">Por asignar.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="exp-wizard-panel" data-wizard-step="3" aria-labelledby="exp-step-title-3" hidden>
+          <h3 class="exp-wizard-title" id="exp-step-title-3" tabindex="-1">Costos y pagos</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="exp-costo-base">Costo base de mesas (MXN) *</label>
+              <input type="number" id="exp-costo-base" class="form-input" required min="0" step="0.01" placeholder="450"
+                     oninput="updateExpositorCostPreview();applySuggestedBaseCost(false)">
+              <p class="form-hint">El costo final suma automáticamente las sillas extra.</p>
+              <p class="form-hint" id="exp-costo-base-hint" aria-live="polite"></p>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Estatus del Pago</label>
+              <div class="form-switch">
+                <span class="switch-label">¿Ha pagado la reserva completa?</span>
+                <label class="switch" aria-label="¿Ha pagado la reserva completa?">
+                  <input type="checkbox" id="exp-pagado" onchange="updateExpositorPaymentFields()">
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">¿Requiere sillas extra?</label>
+            <div class="form-switch">
+              <span class="switch-label">Agregar sillas adicionales a las incluidas por mesa</span>
+              <label class="switch" aria-label="¿Requiere sillas extra?">
+                <input type="checkbox" id="exp-sillas-extra-enabled" onchange="updateExpositorExtraChairFields()">
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+          <div class="form-row exp-conditional is-collapsed" id="exp-sillas-extra-details" hidden inert>
+            <div class="form-group">
+              <label class="form-label" for="exp-sillas-extra-cantidad">Cantidad de sillas extra</label>
+              <input type="number" id="exp-sillas-extra-cantidad" class="form-input" min="1" step="1"
+                     oninput="updateExpositorCostPreview()">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="exp-costo-silla-extra">Precio global por silla extra (MXN)</label>
+              <input type="number" id="exp-costo-silla-extra" class="form-input" min="0" step="0.01" readonly
+                     aria-describedby="exp-chair-price-hint">
+              <p class="form-hint" id="exp-chair-price-hint">El precio se configura en Costos del Evento → Mobiliario y se comparte con todos los expositores.</p>
+            </div>
+          </div>
+          <p class="form-hint">La cantidad y el costo de sillas extra son opcionales. Si falta alguno, no se sumarán sillas extra al costo.</p>
+          <div class="form-group">
+            <label class="form-label" for="exp-costo">Costo final del expositor (MXN)</label>
+            <input type="number" id="exp-costo" class="form-input" readonly aria-readonly="true">
+            <p class="form-hint" id="exp-sillas-extra-total" aria-live="polite">Sin cargo de sillas extra.</p>
+          </div>
+          <div class="form-row exp-payment-details exp-conditional is-collapsed" id="exp-payment-details" hidden inert>
+            <div class="form-group">
+              <label class="form-label" for="exp-adelanto">Adelanto Entregado (MXN)</label>
+              <input type="number" id="exp-adelanto" class="form-input" min="0" step="0.01" value="0"
+                     placeholder="0" oninput="updateExpositorPaymentPreview()">
+              <p class="form-hint">Monto parcial ya recibido.</p>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="exp-fecha-limite">Fecha Límite de Pago</label>
+              <input type="date" id="exp-fecha-limite" class="form-input">
+              <p class="form-hint">Opcional. Aparece en la tarjeta y en el comprobante PDF.</p>
+            </div>
+          </div>
+          <div id="exp-payment-balance" class="exp-payment-balance exp-conditional is-collapsed" aria-live="polite" hidden inert></div>
+          <div id="exp-payment-paid-badge" class="exp-payment-paid-badge exp-conditional is-collapsed" role="status" hidden inert>
+            ✓ Pago liquidado en su totalidad ($0.00 pendiente)
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="exp-descuento">Descuento Aplicado (MXN)</label>
+              <input type="number" id="exp-descuento" class="form-input" min="0" step="0.01" value="0"
+                     oninput="updateExpositorPaymentFields()">
+              <p class="form-hint">Se descuenta del costo antes de calcular el saldo.</p>
+            </div>
+            <div class="form-group exp-conditional is-collapsed" id="exp-credit-note-wrap" hidden inert>
+              <label class="form-label" for="exp-notas-credito">Nota de Crédito / Motivo</label>
+              <input type="text" id="exp-notas-credito" class="form-input" placeholder="Ej. Descuento por pronto pago">
+            </div>
+          </div>
+        </section>
+
+        <section class="exp-wizard-panel" data-wizard-step="4" aria-labelledby="exp-step-title-4" hidden>
+          <h3 class="exp-wizard-title" id="exp-step-title-4" tabindex="-1">Resumen y notas</h3>
+          <div id="exp-wizard-summary" class="exp-wizard-summary" aria-live="polite"></div>
+          <div class="form-group">
+            <label class="form-label" for="exp-notas">Notas Adicionales</label>
+            <textarea id="exp-notas" class="form-textarea exp-notes-textarea" rows="7"
+                      placeholder="Detalles de productos, redes sociales, electricidad y otras necesidades..."></textarea>
+          </div>
+          <div id="expositor-custom-metrics" class="custom-metrics-fields"></div>
+        </section>
+      </div>
+      <div class="modal-footer exp-wizard-footer">
+        <button type="button" class="btn-secondary" id="exp-wizard-cancel" onclick="closeModal('modal-expositor')">Cancelar</button>
+        <button type="button" class="btn-secondary" id="exp-wizard-previous" onclick="previousExpositorStep()" hidden>Anterior</button>
+        <button type="button" class="btn-primary" id="exp-wizard-next" onclick="nextExpositorStep()">Siguiente: Detalles Logísticos</button>
+        <button type="submit" class="btn-primary" id="exp-wizard-submit" hidden>Guardar Registro</button>
+      </div>
+    </form>
+  </div>
+</div>
+<!-- / #MODAL EXPOSITOR -->
+
+
+<!-- # MODAL: NUEVA / EDITAR CATEGORÍA O CARACTERÍSTICA (el tipo lo define #cat-tipo) -->
+<div id="modal-categoria" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 class="modal-title" id="modal-cat-title">Nueva categoría</h2>
+      <button type="button" class="modal-close" aria-label="Cerrar" onclick="closeModal('modal-categoria')">✕</button>
+    </div>
+    <form id="form-categoria" onsubmit="saveCategoriaHandler(event)">
+      <input type="hidden" id="cat-id">
+      <input type="hidden" id="cat-tipo" value="categoria">
+      <div class="modal-body">
+        <div class="category-type-hint" id="cat-type-hint" aria-live="polite"></div>
+        <div class="form-row">
+          <div class="form-group" style="flex:0 0 150px;">
+            <label class="form-label" for="cat-emoji">Emoji *</label>
+            <div class="emoji-input-wrap">
+              <input type="text" id="cat-emoji" class="form-input" required maxlength="4"
+                     placeholder="🎨" style="text-align:center;font-size:1.3rem;">
+              <button class="btn-icon emoji-field-button" type="button" data-emoji-target="cat-emoji"
+                      aria-label="Elegir emoji para la categoría" title="Elegir emoji"
+                      aria-haspopup="dialog" aria-expanded="false" aria-controls="emoji-picker">😊</button>
+            </div>
+          </div>
+          <div class="form-group" style="flex:1;">
+            <label class="form-label" for="cat-nombre">Nombre *</label>
+            <input type="text" id="cat-nombre" class="form-input" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="cat-color">Color distintivo *</label>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <input type="color" id="cat-color" class="form-input"
+                   style="width:60px;height:42px;padding:2px;cursor:pointer;" value="#0d9488">
+            <span style="font-size:var(--fs-xs);color:var(--color-text-muted);">Identificador en plano, gráficas y etiquetas</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="cat-descripcion">Descripción (opcional)</label>
+          <textarea id="cat-descripcion" class="form-textarea" rows="2"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" onclick="closeModal('modal-categoria')">Cancelar</button>
+        <button type="submit" class="btn-primary">Guardar</button>
+      </div>
+    </form>
+  </div>
+</div>
+<!-- / #MODAL CATEGORÍA -->
+
+<!-- # MODAL: DUPLICAR PLANO -->
+<div id="modal-duplicar-plano" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 class="modal-title">Duplicar plano</h2>
+      <button type="button" class="modal-close" aria-label="Cerrar" onclick="closeModal('modal-duplicar-plano')">✕</button>
+    </div>
+    <form id="form-duplicar-plano" onsubmit="saveDuplicarPlano(event)">
+      <div class="modal-body">
+        <p class="form-hint" id="dup-plano-origen" style="margin:0 0 12px;"></p>
+        <div class="form-group"><label class="form-label" for="dup-plano-nombre">Nombre del nuevo plano *</label><input type="text" id="dup-plano-nombre" class="form-input" required></div>
+        <div class="form-group" id="dup-plano-dia-group" hidden><label class="form-label" for="dup-plano-dia">Día del nuevo plano</label><select id="dup-plano-dia" class="form-select"></select></div>
+        <div class="form-switch" style="margin-bottom:var(--space-3);">
+          <span class="switch-label">Copiar también los expositores asignados<small class="form-hint" style="display:block;font-weight:500;">Solo los que participan ese día y sin pasar de sus mesas solicitadas.</small></span>
+          <label class="switch" aria-label="Copiar expositores asignados"><input type="checkbox" id="dup-plano-expositores" checked><span class="slider"></span></label>
+        </div>
+        <div class="form-switch">
+          <span class="switch-label">Copiar la imagen de fondo<small class="form-hint" style="display:block;font-weight:500;">Si el almacenamiento está justo, desactívalo.</small></span>
+          <label class="switch" aria-label="Copiar la imagen de fondo"><input type="checkbox" id="dup-plano-fondo" checked><span class="slider"></span></label>
+        </div>
+        <p class="form-hint">El plano nuevo es independiente: lo que cambies en uno no afecta al otro. La asistencia empieza en blanco.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" onclick="closeModal('modal-duplicar-plano')">Cancelar</button>
+        <button type="submit" class="btn-primary">Duplicar plano</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- # MODAL: FICHA DE ACTIVIDAD EXTRA -->
+<div id="modal-extra" class="modal-overlay">
+  <div class="modal-box modal-box-wide">
+    <div class="modal-header">
+      <h2 class="modal-title" id="modal-extra-title">Nueva actividad extra</h2>
+      <button type="button" class="modal-close" aria-label="Cerrar" onclick="closeModal('modal-extra')">✕</button>
+    </div>
+    <form id="form-extra" onsubmit="saveExtraHandler(event)">
+      <input type="hidden" id="extra-id">
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="form-group"><label class="form-label" for="extra-nombre">Nombre *</label><input type="text" id="extra-nombre" class="form-input" required placeholder="Ej. Taller de pulseras"></div>
+          <div class="form-group"><label class="form-label" for="extra-tipo">Tipo</label><select id="extra-tipo" class="form-select"></select></div>
+        </div>
+        <div class="form-group"><label class="form-label" for="extra-descripcion">Descripción</label><textarea id="extra-descripcion" class="form-textarea" placeholder="¿En qué consiste?"></textarea></div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label" for="extra-estado">Estado</label><select id="extra-estado" class="form-select"></select></div>
+          <div class="form-group" id="extra-dia-group" hidden><label class="form-label" for="extra-dia">Día</label><select id="extra-dia" class="form-select"></select></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label" for="extra-inicio">Hora de inicio</label><input type="time" id="extra-inicio" class="form-input"></div>
+          <div class="form-group"><label class="form-label" for="extra-fin">Hora de fin</label><input type="time" id="extra-fin" class="form-input"></div>
+        </div>
+        <div class="form-group"><label class="form-label" for="extra-lugar">Lugar</label><input type="text" id="extra-lugar" class="form-input" placeholder="Ej. Patio central"></div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label" for="extra-rol">Rol / área encargada</label><select id="extra-rol" class="form-select" onchange="refreshModalPersona('extra')"></select></div>
+          <div class="form-group"><label class="form-label" for="extra-responsable">Responsable</label><select id="extra-responsable" class="form-select"></select></div>
+        </div>
+
+        <div class="form-switch" style="margin-bottom:var(--space-3);">
+          <span class="switch-label">¿Genera remuneración para el bazar?<small class="form-hint" style="display:block;font-weight:500;">Si sí, tendrá su propia caja con conteo de efectivo.</small></span>
+          <label class="switch" aria-label="¿Genera remuneración para el bazar?"><input type="checkbox" id="extra-genera" onchange="updateExtraGenera()"><span class="slider"></span></label>
+        </div>
+        <div id="extra-caja-fields" class="ficha-dias-box" hidden>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label" for="extra-precio">Precio por persona / boleto (MXN)</label><input type="number" id="extra-precio" class="form-input" min="0" step="0.01" placeholder="Opcional"><p class="form-hint">Con precio, la caja muestra un botón de cobro rápido.</p></div>
+            <div class="form-group"><label class="form-label" for="extra-meta">Meta de ingreso (MXN)</label><input type="number" id="extra-meta" class="form-input" min="0" step="0.01" placeholder="Opcional"></div>
+          </div>
+          <div class="form-group" style="margin-bottom:0;"><label class="form-label" for="extra-fondo">Fondo inicial de caja (MXN)</label><input type="number" id="extra-fondo" class="form-input" min="0" step="0.01" placeholder="Cambio con el que arranca la caja"></div>
+        </div>
+
+        <div class="form-group"><label class="form-label" for="extra-notas">Notas internas</label><textarea id="extra-notas" class="form-textarea" placeholder="Material, permisos, pendientes…"></textarea></div>
+        <div class="form-switch">
+          <span class="switch-label">Agregar al Minuto a Minuto<small class="form-hint" style="display:block;font-weight:500;">Se crea (o actualiza) una actividad con este nombre, horario y responsable.</small></span>
+          <label class="switch" aria-label="Agregar al Minuto a Minuto"><input type="checkbox" id="extra-minuto"><span class="slider"></span></label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" onclick="closeModal('modal-extra')">Cancelar</button>
+        <button type="submit" class="btn-primary">Guardar ficha</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- # MODAL: CAJA DE UNA ACTIVIDAD EXTRA -->
+<div id="modal-caja" class="modal-overlay">
+  <div class="modal-box modal-box-wide">
+    <div class="modal-header">
+      <h2 class="modal-title" id="caja-title">🧾 Caja</h2>
+      <button type="button" class="modal-close" aria-label="Cerrar" onclick="closeModal('modal-caja')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="caja-extra-id">
+      <div id="caja-summary" class="caja-summary"></div>
+      <p id="caja-closed-note" class="form-hint" aria-live="polite"></p>
+
+      <h3 class="caja-h">Movimientos</h3>
+      <div class="caja-add">
+        <select id="caja-tipo" class="form-select" aria-label="Tipo de movimiento"><option value="ingreso">Ingreso</option><option value="egreso">Egreso</option></select>
+        <input type="text" id="caja-concepto" class="form-input" placeholder="Concepto (opcional)" aria-label="Concepto" onkeydown="if(event.key==='Enter'){event.preventDefault();addCajaMov();}">
+        <input type="number" id="caja-monto" class="form-input" min="0" step="0.01" inputmode="decimal" placeholder="Monto" aria-label="Monto" onkeydown="if(event.key==='Enter'){event.preventDefault();addCajaMov();}">
+        <button type="button" id="caja-add-btn" class="btn-secondary" onclick="addCajaMov()">Agregar</button>
+      </div>
+      <div id="caja-quick" class="caja-quick"></div>
+      <div class="payments-table-wrap" style="margin-top:var(--space-3);max-height:16rem;overflow-y:auto;">
+        <table class="payments-table" style="min-width:24rem;"><thead><tr><th>Hora</th><th>Concepto</th><th>Monto</th><th></th></tr></thead><tbody id="caja-movs-list"></tbody></table>
+      </div>
+
+      <h3 class="caja-h">Conteo de efectivo</h3>
+      <div id="caja-denoms" class="caja-denoms"></div>
+      <p id="caja-conteo-preview" class="caja-preview" aria-live="polite"></p>
+      <div class="form-group"><label class="form-label" for="caja-conteo-nota">Nota del conteo</label><input type="text" id="caja-conteo-nota" class="form-input" placeholder="Ej. Contó Ana y Luis"></div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn-secondary" id="caja-cierre-btn" onclick="toggleCierreCaja()">🔒 Cerrar caja</button>
+      <button type="button" class="btn-secondary" onclick="closeModal('modal-caja')">Cerrar ventana</button>
+      <button type="button" class="btn-primary" onclick="saveCajaConteo()">Guardar conteo</button>
+    </div>
+  </div>
+</div>
+
+<!-- # MODAL: CONEXIÓN DEL EQUIPO (modo Equipo) -->
+<div id="modal-team" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 class="modal-title">👥 Conexión del equipo</h2>
+      <button type="button" class="modal-close" aria-label="Cerrar" onclick="closeModal('modal-team')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label" for="team-type">¿Cómo te conectas?</label>
+        <select id="team-type" class="form-select" onchange="updateTeamConfigFields()">
+          <option value="member">Tengo un código de invitación</option>
+          <option value="owner">Soy el dueño de la hoja (clave)</option>
+          <option value="demo">Demo (simulada, sin Google)</option>
+        </select>
+      </div>
+      <div id="team-sheets-fields">
+        <div class="form-group">
+          <label class="form-label" for="team-url">URL de la aplicación web</label>
+          <input id="team-url" class="form-input" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">
+          <p class="form-hint">Te la da quien administra la hoja de tu grupo.</p>
+        </div>
+      </div>
+      <div id="team-owner-fields">
+        <div class="form-group">
+          <label class="form-label" for="team-key">Clave del dueño</label>
+          <input id="team-key" class="form-input" type="password" autocomplete="off" placeholder="La muestra el menú BAZARIX de la hoja">
+          <p class="form-hint">Da control total. No la compartas: el equipo entra con códigos.</p>
+        </div>
+      </div>
+      <div id="team-member-fields">
+        <p id="team-member-note" class="form-hint" hidden></p>
+        <div class="form-group">
+          <label class="form-label" for="team-code">Código de invitación</label>
+          <input id="team-code" class="form-input" type="text" autocomplete="off" autocapitalize="characters" placeholder="BZX-XXXX-XXXX-XXXX">
+          <p class="form-hint">Entras como <strong>Vista</strong> (solo lectura) salvo que el código traiga otro rol. El administrador del bazar te asigna tu rol.</p>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="team-nombre">Tu nombre</label>
+          <input id="team-nombre" class="form-input" type="text" autocomplete="name" maxlength="60" placeholder="Así te verá tu equipo">
+        </div>
+      </div>
+      <p id="team-demo-note" class="form-hint" hidden>La demo guarda en este navegador y sirve solo para probar el flujo (guardado, reintentos, conflictos).</p>
+      <p class="form-hint" id="team-test-result" aria-live="polite"></p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn-secondary" onclick="testTeamConnection()">Probar conexión</button>
+      <button type="button" class="btn-secondary" onclick="closeModal('modal-team')">Cancelar</button>
+      <button type="button" class="btn-primary" onclick="saveTeamConfig()">Guardar y usar</button>
+    </div>
+  </div>
+</div>
+
+<!-- # MODAL: MIEMBROS Y ROLES (modo Equipo) -->
+<div id="modal-equipo" class="modal-overlay">
+  <div class="modal-box modal-box-wide">
+    <div class="modal-header">
+      <h2 class="modal-title">👥 Miembros y roles</h2>
+      <button type="button" class="modal-close" aria-label="Cerrar" onclick="closeModal('modal-equipo')">✕</button>
+    </div>
+    <div class="modal-body"><div id="equipo-body"></div></div>
+    <div class="modal-footer"><button type="button" class="btn-secondary" onclick="closeModal('modal-equipo')">Cerrar</button></div>
+  </div>
+</div>
+
+<!-- # MODAL: COLOR DEL BAZAR -->
+<div id="modal-color-bazar" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 class="modal-title">Color del bazar — <span id="modal-color-bazaar-name"></span></h2>
+      <button type="button" class="modal-close" aria-label="Cerrar" onclick="closeModal('modal-color-bazar')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="bazar-color-id">
+      <div id="bazar-color-palette" class="color-palette"></div>
+      <div class="form-group" style="margin-top:var(--space-4);">
+        <label class="form-label" for="bazar-color-input">O elige cualquier color</label>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <input type="color" id="bazar-color-input" class="form-input" style="width:60px;height:42px;padding:2px;cursor:pointer;" value="#0d9488"
+                 oninput="pickBazaarColor(this.value)">
+          <span class="form-hint" id="bazar-color-hint" style="margin:0;"></span>
+        </div>
+      </div>
+      <div id="bazar-color-preview" class="bz-color-preview">Así se verá la marca del bazar</div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn-secondary" onclick="clearBazaarColor()">Quitar color</button>
+      <button type="button" class="btn-secondary" onclick="closeModal('modal-color-bazar')">Cancelar</button>
+      <button type="button" class="btn-primary" onclick="saveBazaarColor()">Guardar color</button>
+    </div>
+  </div>
+</div>
+
+<!-- # MODAL: TODAS LAS CARACTERÍSTICAS DE UN EXPOSITOR -->
+<div id="modal-caracteristicas" class="modal-overlay">
+  <div class="modal-box modal-box-wide">
+    <div class="modal-header">
+      <h2 class="modal-title" id="modal-caracteristicas-title">Características</h2>
+      <button type="button" class="modal-close" aria-label="Cerrar" onclick="closeModal('modal-caracteristicas')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="modal-caracteristicas-list" class="subcategory-popup-list keep-emoji"></div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn-secondary" onclick="closeModal('modal-caracteristicas')">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- # MODAL: EDITAR PROPIEDADES DE MESA (canvas)
+     [NUEVO] Botón de eliminar mesa incluido aquí.
+-->
+<div id="modal-editar-mesa" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 class="modal-title">Editar Mesa del Plano</h2>
+      <button class="modal-close" onclick="closeModal('modal-editar-mesa')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-table-id">
+      <div class="form-group">
+        <label class="form-label">Nombre / Etiqueta de la Mesa</label>
+        <input type="text" id="edit-table-name" class="form-input" placeholder="Ej. Mesa A-01">
+      </div>
+      <div class="form-group">
+        <div class="form-switch">
+          <span class="switch-label">Compartir mesa (2 medias mesas)<small class="form-hint" style="display:block;font-weight:500;">Máximo 2 expositores por mesa, cada uno con su color en el plano.</small></span>
+          <label class="switch" aria-label="Compartir mesa"><input type="checkbox" id="edit-table-shared" onchange="updateTableSharedFields()"><span class="slider"></span></label>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" id="edit-table-exhibitor-label">Expositor asignado</label>
+        <div class="table-owner-row">
+          <button type="button" id="edit-table-exhibitor-picker" class="table-owner-picker" aria-labelledby="edit-table-exhibitor-label" aria-haspopup="dialog" aria-expanded="false" onclick="openTableOwnerPicker(1)">
+            <span class="table-owner-picker-value">-- Sin asignar --</span>
+            <svg class="table-owner-picker-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+          </button>
+          <select id="edit-table-exhibitor" class="table-owner-native-select" hidden tabindex="-1" aria-hidden="true"><option value="">-- Sin asignar --</option></select>
+        </div>
+      </div>
+      <div class="form-group" id="edit-table-owner2-group" hidden>
+        <label class="form-label" id="edit-table-exhibitor2-label">Expositor de la segunda media mesa</label>
+        <div class="table-owner-row">
+          <button type="button" id="edit-table-exhibitor2-picker" class="table-owner-picker" aria-labelledby="edit-table-exhibitor2-label" aria-haspopup="dialog" aria-expanded="false" onclick="openTableOwnerPicker(2)">
+            <span class="table-owner-picker-value">-- Sin asignar --</span>
+            <svg class="table-owner-picker-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+          </button>
+          <select id="edit-table-exhibitor2" class="table-owner-native-select" hidden tabindex="-1" aria-hidden="true"><option value="">-- Sin asignar --</option></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Ancho (cm)</label>
+          <input type="number" id="edit-table-width-cm" class="form-input" min="1" step="1">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Largo (cm)</label>
+          <input type="number" id="edit-table-height-cm" class="form-input" min="1" step="1">
+        </div>
+      </div>
+      <div class="table-style-row">
+        <div class="form-group">
+          <label class="form-label" for="edit-table-color">Color de la mesa</label>
+          <input type="color" id="edit-table-color" class="table-color-input" value="#ffffff">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="edit-table-label-color">Color del texto</label>
+          <input type="color" id="edit-table-label-color" class="table-color-input" value="#1e293b">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="edit-table-label-size">Tamaño de letra (px)</label>
+          <input type="number" id="edit-table-label-size" class="form-input" min="8" max="32" step="1" value="11">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <!-- [NUEVO] Botón eliminar mesa desde el modal -->
+      <button type="button" class="btn-danger"
+              onclick="deleteTable(document.getElementById('edit-table-id').value);">
+        🗑️ Eliminar Mesa
+      </button>
+      <button type="button" class="btn-secondary" onclick="closeModal('modal-editar-mesa')">Cancelar</button>
+      <button type="button" class="btn-primary" onclick="saveTableEdit()">Guardar Cambios</button>
+    </div>
+  </div>
+</div>
+<!-- / #MODAL EDITAR MESA -->
+
+<div id="modal-table-owner-picker" class="modal-overlay table-owner-picker-overlay" role="presentation">
+  <section class="table-owner-picker-dialog" role="dialog" aria-modal="true" aria-labelledby="table-owner-picker-title">
+    <header class="table-owner-picker-header">
+      <div>
+        <h2 id="table-owner-picker-title">Seleccionar expositor</h2>
+        <p>Busca por nombre de tienda o persona</p>
+      </div>
+      <button type="button" class="modal-close" aria-label="Cerrar selector" onclick="closeTableOwnerPicker()">✕</button>
+    </header>
+    <div class="table-owner-picker-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input type="search" id="table-owner-picker-search" class="form-input" placeholder="Buscar expositor..." autocomplete="off" aria-label="Buscar expositor">
+    </div>
+    <div id="table-owner-picker-list" class="table-owner-picker-list" role="listbox" aria-label="Expositores disponibles"></div>
+  </section>
+</div>
+
+<div id="modal-category-picker" class="modal-overlay table-owner-picker-overlay" role="presentation">
+  <section class="table-owner-picker-dialog" role="dialog" aria-modal="true" aria-labelledby="category-picker-title">
+    <header class="table-owner-picker-header">
+      <div>
+        <h2 id="category-picker-title">Seleccionar categoría</h2>
+        <p id="category-picker-subtitle">Busca y elige una categoría real del catálogo</p>
+      </div>
+      <button type="button" class="modal-close" aria-label="Cerrar selector" onclick="closeCategoryPicker()">✕</button>
+    </header>
+    <div class="table-owner-picker-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input type="search" id="category-picker-search" class="form-input" placeholder="Buscar categoría..." autocomplete="off" aria-label="Buscar categoría">
+    </div>
+    <div id="category-picker-list" class="table-owner-picker-list" role="listbox" aria-label="Categorías disponibles"></div>
+  </section>
+</div>
+
+<div id="modal-category-assignment-summary" class="modal-overlay table-owner-picker-overlay" role="presentation">
+  <section class="table-owner-picker-dialog category-assignment-summary-dialog" role="dialog" aria-modal="true" aria-labelledby="category-assignment-summary-title">
+    <header class="table-owner-picker-header">
+      <div>
+        <h2 id="category-assignment-summary-title">Resumen de asignación</h2>
+        <p id="category-assignment-summary-subtitle">Asignaciones de todas las categorías</p>
+      </div>
+      <button type="button" class="modal-close" id="category-assignment-summary-close" aria-label="Cerrar resumen">✕</button>
+    </header>
+    <div class="category-assignment-summary-filter">
+      <label for="assignment-summary-category">Categoría</label>
+      <select id="assignment-summary-category" class="form-select" aria-label="Filtrar resumen por categoría"></select>
+    </div>
+    <div id="category-assignment-summary-totals" class="category-assignment-summary-totals"></div>
+    <div id="category-assignment-summary-list" class="category-assignment-summary-list" role="list" aria-label="Asignaciones por expositor"></div>
+  </section>
+</div>
+
+<div id="modal-plano-buscar" class="modal-overlay table-owner-picker-overlay" role="presentation">
+  <section class="table-owner-picker-dialog" role="dialog" aria-modal="true" aria-labelledby="plano-buscar-title">
+    <header class="table-owner-picker-header">
+      <div>
+        <h2 id="plano-buscar-title">Buscar expositor</h2>
+        <p>Selecciona un expositor para ubicar sus mesas en el plano</p>
+      </div>
+      <button type="button" class="modal-close" aria-label="Cerrar buscador" onclick="closePlanoExpositorPicker()">✕</button>
+    </header>
+    <div class="table-owner-picker-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input type="search" id="plano-buscar-search" class="form-input" placeholder="Buscar por negocio, persona o mesa..." autocomplete="off" aria-label="Buscar expositor por negocio, persona o mesa">
+    </div>
+    <div id="plano-buscar-list" class="table-owner-picker-list" role="listbox" aria-label="Expositores del bazar"></div>
+  </section>
+</div>
+
+
+<!-- # MODAL: NUEVO ELEMENTO DEL PLANO -->
+<div id="modal-nuevo-elemento" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 class="modal-title">Agregar Elemento al Plano</h2>
+      <button class="modal-close" onclick="closeModal('modal-nuevo-elemento')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Tipo de elemento</label>
+        <select id="new-element-type" class="form-select" onchange="updateNewElementEmoji()">
+          <option value="electricidad">⚡ Zona eléctrica</option>
+          <option value="pilar">▣ Pilar</option>
+          <option value="entrada">↗ Entrada</option>
+          <option value="otro">• Otro / personalizado</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Nombre del elemento</label>
+          <input type="text" id="new-element-label" class="form-input" placeholder="Ej. Extintor, columna, área VIP">
+          <p id="new-element-custom-hint" class="form-hint">Escribe el nombre que aparecerá en el plano.</p>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Emoji</label>
+          <div class="emoji-input-wrap">
+            <input type="text" id="new-element-emoji" class="form-input" maxlength="4" placeholder="⚡">
+            <button class="btn-icon emoji-field-button" type="button" data-emoji-target="new-element-emoji"
+                    aria-label="Elegir emoji para el elemento" title="Elegir emoji"
+                    aria-haspopup="dialog" aria-expanded="false" aria-controls="emoji-picker">😊</button>
+          </div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Ancho (px)</label>
+          <input type="number" id="new-element-width" class="form-input" min="5" value="30">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Alto (px)</label>
+          <input type="number" id="new-element-height" class="form-input" min="5" value="30">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn-secondary" onclick="closeModal('modal-nuevo-elemento')">Cancelar</button>
+      <button type="button" class="btn-primary" onclick="saveNewMapElement()">Agregar al Plano</button>
+    </div>
+  </div>
+</div>
+<!-- / #MODAL NUEVO ELEMENTO -->
+
+
+<!-- # MODAL: EDITAR ELEMENTO DEL PLANO -->
+<div id="modal-editar-elemento" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 class="modal-title">Editar Elemento del Plano</h2>
+      <button class="modal-close" onclick="closeModal('modal-editar-elemento')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-element-id">
+      <div class="form-group">
+        <label class="form-label">Tipo de elemento</label>
+        <select id="edit-element-type" class="form-select">
+          <option value="electricidad">⚡ Zona eléctrica</option>
+          <option value="pilar">▣ Pilar</option>
+          <option value="entrada">↗ Entrada</option>
+          <option value="otro">• Otro</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Etiqueta</label>
+        <input type="text" id="edit-element-label" class="form-input" placeholder="Ej. Contacto eléctrico">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Emoji</label>
+        <div class="emoji-input-wrap">
+          <input type="text" id="edit-element-emoji" class="form-input" maxlength="4" placeholder="⚡">
+          <button class="btn-icon emoji-field-button" type="button" data-emoji-target="edit-element-emoji"
+                  aria-label="Elegir emoji para el elemento" title="Elegir emoji"
+                  aria-haspopup="dialog" aria-expanded="false" aria-controls="emoji-picker">😊</button>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Posición X</label>
+          <input type="number" id="edit-element-x" class="form-input" step="1">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Posición Y</label>
+          <input type="number" id="edit-element-y" class="form-input" step="1">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Ancho (px)</label>
+          <input type="number" id="edit-element-width" class="form-input" min="5" step="1">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Alto (px)</label>
+          <input type="number" id="edit-element-height" class="form-input" min="5" step="1">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn-danger" onclick="deleteMapElementFromModal()">🗑️ Eliminar</button>
+      <button type="button" class="btn-secondary" onclick="closeModal('modal-editar-elemento')">Cancelar</button>
+      <button type="button" class="btn-primary" onclick="saveMapElementEdit()">Guardar Cambios</button>
+    </div>
+  </div>
+</div>
+<!-- / #MODAL EDITAR ELEMENTO -->
+
+
+<!-- # MODAL: EDITAR ZONA DEL PLANO -->
+<div id="modal-editar-zona" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 class="modal-title">Editar Zona del Plano</h2>
+      <button class="modal-close" onclick="closeModal('modal-editar-zona')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-zone-id">
+      <div class="form-group">
+        <label class="form-label">Título de la zona</label>
+        <input type="text" id="edit-zone-label" class="form-input" placeholder="Ej. Área de comida">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Color de la zona</label>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <input type="color" id="edit-zone-color" class="form-input" style="width:64px;height:44px;padding:2px;cursor:pointer;">
+          <span class="form-hint">Se aplicará al relleno, borde y título.</span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn-danger" onclick="deleteZoneFromModal()">🗑️ Eliminar zona</button>
+      <button type="button" class="btn-secondary" onclick="closeModal('modal-editar-zona')">Cancelar</button>
+      <button type="button" class="btn-primary" onclick="saveZoneEdit()">Guardar Cambios</button>
+    </div>
+  </div>
+</div>
+<!-- / #MODAL EDITAR ZONA -->
+
+
+<!-- # MODAL: CHECKLIST DEL EXPOSITOR
+     [NUEVO] Ítems ahora son editables (input type text en cada fila).
+-->
+<div id="modal-checklist" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 class="modal-title" id="modal-checklist-title">Checklist</h2>
+      <button class="modal-close" onclick="closeModal('modal-checklist')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="checklist-exp-id">
+      <p style="font-size:var(--fs-xs);color:var(--color-text-muted);margin-bottom:12px;"
+         id="checklist-exp-progress">0 / 0 completado</p>
+      <!-- Ítems con checkbox + campo editable + botón eliminar (Core.js → renderExpositorChecklist) -->
+      <div id="checklist-exp-container" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <div class="form-row" style="margin-top:16px;align-items:flex-end;">
+        <div class="form-group" style="flex:1;margin-bottom:0;">
+          <label class="form-label">Agregar pendiente</label>
+          <input type="text" id="checklist-new-item" class="form-input" placeholder="Ej. Confirmar toldo">
+        </div>
+        <button type="button" class="btn-primary" style="height:44px;"
+                onclick="addExpositorChecklistItem()">+ Agregar</button>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn-secondary" onclick="closeModal('modal-checklist')">Cerrar</button>
+    </div>
+  </div>
+</div>
+<!-- / #MODAL CHECKLIST -->
+
+<!-- # MODAL: VER Y EDITAR NOTA -->
+<div id="modal-nota" class="modal-overlay">
+  <div class="modal-box note-modal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="modal-nota-title">Nota</h2>
+      <button class="modal-close" type="button" onclick="closeModal('modal-nota')" aria-label="Cerrar">✕</button>
+    </div>
+    <form onsubmit="saveNoteHandler(event)">
+      <div class="modal-body">
+        <label class="form-label" for="note-editor-content">Información completa</label>
+        <textarea id="note-editor-content" class="form-textarea note-editor"
+          placeholder="Escribe los detalles importantes..."></textarea>
+        <p class="form-hint">Puedes agregar o editar la información aquí. Se mostrará resumida en la lista.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" onclick="closeModal('modal-nota')">Cancelar</button>
+        <button type="submit" class="btn-primary">Guardar nota</button>
+      </div>
+    </form>
+  </div>
+</div>
+<!-- / #MODAL VER Y EDITAR NOTA -->
+
+<!-- # MODAL: AGREGAR INVITADO -->
+<div id="modal-invitado" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 class="modal-title">Agregar Invitado</h2>
+      <button class="modal-close" onclick="closeModal('modal-invitado')">✕</button>
+    </div>
+    <form id="form-invitado" onsubmit="saveInvitadoHandler(event)">
+      <div class="modal-body">
+        <input type="hidden" id="inv-id">
+        <div class="form-group">
+          <label class="form-label">Nombre Completo *</label>
+          <input type="text" id="inv-nombre" class="form-input" required placeholder="Ej. Roberto Sánchez">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Notas / Observaciones</label>
+          <textarea id="inv-notas" class="form-textarea" placeholder="Ej. Viene con familia, VIP..."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Expositor relacionado</label>
+          <select id="inv-expositor" class="form-select"></select>
+          <p class="form-hint">Permite confirmar la asistencia del expositor desde esta lista.</p>
+        </div>
+        <div class="form-group">
+          <div class="form-switch">
+            <span class="switch-label">¿Ya confirmó asistencia?</span>
+            <label class="switch">
+              <input type="checkbox" id="inv-confirmado">
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" onclick="closeModal('modal-invitado')">Cancelar</button>
+        <button type="submit" class="btn-primary">Guardar Invitado</button>
+      </div>
+    </form>
+  </div>
+</div>
+<!-- / #MODAL INVITADO -->
+
+
+<!-- # MODAL: LOGO / IMAGEN DEL BAZAR
+     [NUEVO] Imagen que reemplaza el emoji 🎪 en la tabla de bazares.
+-->
+<div id="modal-logo-bazar" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 class="modal-title">Logo del Bazar — <span id="logo-modal-bazaar-name"></span></h2>
+      <button class="modal-close" onclick="closeModal('modal-logo-bazar')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="logo-bazar-id">
+      <input type="hidden" id="logo-base64">
+      <div class="avatar-upload-area image-drop-target"
+           onclick="document.getElementById('logo-file-input').click()" style="height:160px;"
+           ondragover="handleImageDragOver(event)" ondragleave="handleImageDragLeave(event)"
+           ondrop="handleImageDrop(event, handleLogoUpload)">
+        <div class="avatar-preview-lg" id="logo-preview-box"
+             style="width:100px;height:100px;font-size:2.5rem;border-radius:12px;">🎪</div>
+        <div class="avatar-upload-hint">Clic o arrastra imagen (JPG, PNG, WebP)</div>
+        <input type="file" id="logo-file-input" accept="image/*" style="display:none"
+               onchange="handleLogoUpload(event)">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn-danger" onclick="removeLogoHandler()">🗑️ Quitar Logo</button>
+      <button type="button" class="btn-secondary" onclick="closeModal('modal-logo-bazar')">Cancelar</button>
+      <button type="button" class="btn-primary" onclick="saveLogoHandler()">Guardar Logo</button>
+    </div>
+  </div>
+</div>
+<!-- / #MODAL LOGO BAZAR -->
+
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     # PLANTILLA PDF — Oculta, usada por html2pdf para generar recibos
+     [NUEVO] Incluye sección de adelanto, saldo restante y fecha límite.
+     [EDITABLE: modifica el diseño del comprobante aquí]
+═══════════════════════════════════════════════════════════════════ -->
+<div id="invoice-template"
+     style="display:none;padding:30px;font-family:Arial,sans-serif;background:#fff;color:#333;max-width:700px;">
+
+  <div style="display:flex;justify-content:space-between;align-items:center;
+              border-bottom:3px solid #0d9488;padding-bottom:15px;margin-bottom:20px;">
+    <div>
+      <h1 style="color:#0d9488;margin:0;font-size:22px;">COMPROBANTE DE RESERVA</h1>
+      <p style="margin:5px 0 0;color:#666;font-size:13px;">BAZARIX — Gestión de Eventos</p>
+    </div>
+    <div style="text-align:right;">
+      <div id="pdf-invoice-id" style="font-weight:bold;font-size:15px;color:#0d9488;">FOLIO #0000</div>
+      <div id="pdf-invoice-date" style="font-size:12px;color:#777;">Fecha: —</div>
+    </div>
+  </div>
+
+  <!-- Datos del expositor -->
+  <div style="margin-bottom:20px;font-size:13px;line-height:2;">
+    <div id="pdf-exp-negocio"></div>
+    <div id="pdf-exp-nombre"></div>
+    <div id="pdf-exp-contact"></div>
+    <div id="pdf-exp-mesa"></div>
+  </div>
+
+  <!-- Desglose financiero -->
+  <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:16px;margin-bottom:20px;">
+    <table style="width:100%;font-size:13px;border-collapse:collapse;">
+      <tr>
+        <td style="padding:6px 0;color:#64748b;"><div id="pdf-exp-costo"></div></td>
+      </tr>
+      <tr>
+        <td style="padding:6px 0;color:#b45309;"><div id="pdf-exp-descuento"></div></td>
+      </tr>
+      <tr>
+        <td style="padding:6px 0;color:#10b981;"><div id="pdf-exp-adelanto"></div></td>
+      </tr>
+      <tr style="border-top:1px solid #e2e8f0;">
+        <td style="padding:8px 0 0;font-weight:bold;"><div id="pdf-exp-saldo"></div></td>
+      </tr>
+      <tr>
+        <td style="padding:4px 0;font-size:12px;color:#64748b;"><div id="pdf-exp-fecha-limite"></div></td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- Estado del pago y monto principal -->
+  <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:16px;text-align:right;">
+    <div id="pdf-exp-status" style="font-size:13px;margin-bottom:8px;text-align:left;"></div>
+    <div style="font-size:12px;color:#64748b;margin-bottom:4px;">Monto a liquidar / Total:</div>
+    <div id="pdf-exp-monto" style="font-size:28px;font-weight:900;color:#0d9488;"></div>
+  </div>
+
+</div>
+<!-- / #PLANTILLA PDF -->
+
+
+<!-- # TOAST — Notificaciones (gestionado por Core.js → showToast()) -->
+<div id="toast"></div>
+
+<!-- Modal exportar bazar (completo o por secciones) -->
+<div id="modal-backup-export" class="modal-overlay">
+  <div class="modal-box" style="max-width:580px;">
+    <div class="modal-header">
+      <h2 class="modal-title">📦 Exportar bazar</h2>
+      <button class="modal-close" onclick="closeModal('modal-backup-export')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label" for="be-bazar">Bazar a exportar</label>
+        <select id="be-bazar" class="form-select" onchange="renderBackupExportSections()"></select>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <button type="button" class="btn-secondary btn-sm" onclick="backupExportSeleccionar('completo')">📦 Bazar completo</button>
+        <button type="button" class="btn-secondary btn-sm" onclick="backupExportSeleccionar('ninguno')">Ninguno</button>
+      </div>
+      <div id="be-sections" style="max-height:340px;overflow-y:auto;"></div>
+      <p id="be-resumen" style="margin-top:10px;font-size:var(--fs-xs);color:var(--color-text-muted);"></p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('modal-backup-export')">Cancelar</button>
+      <button class="btn-primary" onclick="ejecutarExportacionBazar()">⬇️ Descargar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal importar (secciones + Combinar / Reemplazar) -->
+<div id="modal-backup-import" class="modal-overlay">
+  <div class="modal-box" style="max-width:620px;">
+    <div class="modal-header">
+      <h2 class="modal-title">📥 Importar datos</h2>
+      <button class="modal-close" onclick="closeModal('modal-backup-import')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p id="bi-file-info" style="font-size:var(--fs-xs);color:var(--color-text-muted);margin-bottom:12px;"></p>
+      <div id="bi-source-wrap" class="form-group" style="display:none;">
+        <label class="form-label" for="bi-source">Bazar del archivo</label>
+        <select id="bi-source" class="form-select" onchange="backupImportSourceChanged()"></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">¿Qué quieres importar?</label>
+        <div style="display:flex;gap:8px;margin-bottom:8px;">
+          <button type="button" class="btn-secondary btn-sm" onclick="backupImportSeleccionar('todo')">Todo</button>
+          <button type="button" class="btn-secondary btn-sm" onclick="backupImportSeleccionar('nada')">Nada</button>
+        </div>
+        <div id="bi-sections" style="max-height:230px;overflow-y:auto;"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="bi-dest">Destino</label>
+        <select id="bi-dest" class="form-select" onchange="backupImportRefresh()"></select>
+      </div>
+      <div id="bi-new-name-wrap" class="form-group" style="display:none;">
+        <label class="form-label" for="bi-new-name">Nombre del bazar nuevo</label>
+        <input id="bi-new-name" class="form-input" type="text">
+      </div>
+      <div id="bi-modo-wrap" class="form-group">
+        <label class="form-label">Modo</label>
+        <label style="display:flex;gap:8px;align-items:flex-start;margin-bottom:6px;cursor:pointer;">
+          <input type="radio" name="bi-modo" value="combinar" checked onchange="backupImportRefresh()" style="margin-top:3px;accent-color:var(--color-accent);">
+          <span><strong>Combinar</strong><br><small style="color:var(--color-text-muted);">Agrega lo nuevo y actualiza lo que ya existe (por id). No borra nada.</small></span>
+        </label>
+        <label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer;">
+          <input type="radio" name="bi-modo" value="reemplazar" onchange="backupImportRefresh()" style="margin-top:3px;accent-color:var(--color-accent);">
+          <span><strong>Reemplazar</strong><br><small style="color:var(--color-text-muted);">Sustituye por completo las secciones marcadas. Lo actual en ellas se pierde.</small></span>
+        </label>
+      </div>
+      <div id="bi-warnings"></div>
+    </div>
+    <div class="modal-footer">
+      <button id="bi-full-btn" class="btn-danger btn-sm" style="display:none;" onclick="reemplazarTodaLaApp()">⚠️ Reemplazar toda la app</button>
+      <button class="btn-secondary" onclick="closeModal('modal-backup-import')">Cancelar</button>
+      <button class="btn-primary" onclick="ejecutarImportacion()">📥 Importar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Rol de staff -->
+<div id="modal-rol" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 class="modal-title" id="modal-rol-title">Nuevo Rol</h2>
+      <button class="modal-close" onclick="closeModal('modal-rol')">✕</button>
+    </div>
+    <form id="form-rol" onsubmit="saveRolHandler(event)">
+      <input type="hidden" id="rol-id">
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Nombre del rol *</label>
+          <input type="text" id="rol-nombre" class="form-input" required placeholder="Ej. Logística">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Color</label>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <input type="color" id="rol-color" class="form-input" style="width:60px;height:42px;padding:2px;cursor:pointer;" value="#0d9488">
+            <span style="font-size:var(--fs-xs);color:var(--color-text-muted);">Para distinguirlo en la lista de responsables</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" onclick="closeModal('modal-rol')">Cancelar</button>
+        <button type="submit" class="btn-primary">Guardar Rol</button>
+      </div>
+    </form>
+  </div>
+</div>
+<!-- / #MODAL ROL -->
+
+<!-- Modal: Responsable (persona del staff) -->
+<div id="modal-responsable" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 class="modal-title" id="modal-resp-title">Nuevo Responsable</h2>
+      <button class="modal-close" onclick="closeModal('modal-responsable')">✕</button>
+    </div>
+    <form id="form-responsable" onsubmit="saveResponsableHandler(event)">
+      <input type="hidden" id="resp-id">
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Nombre completo *</label>
+          <input type="text" id="resp-nombre" class="form-input" required placeholder="Ej. Ana García">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Rol</label>
+          <select id="resp-rol" class="form-select"></select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Teléfono</label>
+            <input type="text" id="resp-tel" class="form-input" placeholder="55-1234-5678">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input type="email" id="resp-email" class="form-input" placeholder="nombre@ejemplo.com">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" onclick="closeModal('modal-responsable')">Cancelar</button>
+        <button type="submit" class="btn-primary">Guardar Responsable</button>
+      </div>
+    </form>
+  </div>
+</div>
+<!-- / #MODAL RESPONSABLE -->
+
+<!-- Modal historial de expositor (Sprint 3) -->
+<div id="modal-historial" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 class="modal-title" id="historial-modal-title">Historial</h2>
+      <button class="modal-close" onclick="closeModal('modal-historial')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="historial-exp-id">
+      <div id="historial-list" style="max-height:420px;overflow-y:auto;"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-danger btn-sm" onclick="clearHistorial(document.getElementById('historial-exp-id').value)">🗑️ Limpiar historial</button>
+      <button class="btn-secondary" onclick="closeModal('modal-historial')">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modales de alta: tarea, artículo, actividad y gasto (el alta siempre es pop-up) -->
+<div id="modal-tarea" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 class="modal-title">Nueva tarea</h2>
+      <button class="modal-close" type="button" onclick="closeModal('modal-tarea')" aria-label="Cerrar">✕</button>
+    </div>
+    <form id="form-tarea" onsubmit="saveTareaHandler(event)">
+      <div class="modal-body">
+        <div class="form-row">
+        <div class="form-group"><label class="form-label" for="tarea-fase">Fase</label><select id="tarea-fase" class="form-select" onchange="toggleTareaAvance()"><option value="previo">Previo al evento</option><option value="post">Posterior al evento</option></select></div>
+        <div class="form-group"><label class="form-label" for="tarea-fecha">Fecha de entrega</label><input type="date" id="tarea-fecha" class="form-input" ></div>
+        </div>
+        <div class="form-group"><label class="form-label" for="tarea-actividad">Actividad *</label><input type="text" id="tarea-actividad" class="form-input" required placeholder="Ej. Apartar auditorio"></div>
+        <div class="form-group"><label class="form-label" for="tarea-descripcion">Descripción</label><textarea id="tarea-descripcion" class="form-textarea" placeholder="Detalles de la tarea"></textarea></div>
+        <div class="form-row">
+        <div class="form-group"><label class="form-label" for="tarea-rol">Rol / área</label><select id="tarea-rol" class="form-select" onchange="refreshModalPersona('tarea')"></select></div>
+        <div class="form-group"><label class="form-label" for="tarea-responsable">Responsable</label><select id="tarea-responsable" class="form-select"></select></div>
+          <div class="form-group" id="tarea-avance-group"><label class="form-label" for="tarea-avance">Avances</label><input type="text" id="tarea-avance" class="form-input" placeholder="Estado / avances"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" onclick="closeModal('modal-tarea')">Cancelar</button>
+        <button type="submit" class="btn-primary">Agregar tarea</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="modal-compra" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 class="modal-title">Nuevo artículo</h2>
+      <button class="modal-close" type="button" onclick="closeModal('modal-compra')" aria-label="Cerrar">✕</button>
+    </div>
+    <form id="form-compra" onsubmit="saveCompraHandler(event)">
+      <div class="modal-body">
+        <div class="form-group"><label class="form-label" for="compra-articulo">Artículo *</label><input type="text" id="compra-articulo" class="form-input" required placeholder="Ej. Caja de dulces"></div>
+        <div class="form-group"><label class="form-label" for="compra-descripcion">Descripción</label><input type="text" id="compra-descripcion" class="form-input" placeholder="Marca, tamaño, notas…"></div>
+        <div class="form-row">
+        <div class="form-group"><label class="form-label" for="compra-rol">Rol / área</label><select id="compra-rol" class="form-select" onchange="refreshModalPersona('compra')"></select></div>
+        <div class="form-group"><label class="form-label" for="compra-responsable">Responsable</label><select id="compra-responsable" class="form-select"></select></div>
+        <div class="form-group"><label class="form-label" for="compra-fecha">Fecha de entrega</label><input type="date" id="compra-fecha" class="form-input" ></div>
+        </div>
+        <div class="form-row">
+        <div class="form-group"><label class="form-label" for="compra-cantidad">Cantidad</label><input type="number" id="compra-cantidad" class="form-input" min="0" step="1" value="1" oninput="updateCompraUnitHint()"></div>
+        <div class="form-group"><label class="form-label" for="compra-costo-total">Costo total</label><input type="number" id="compra-costo-total" class="form-input" min="0" step="0.01" value="0" oninput="updateCompraUnitHint()"></div>
+        </div>
+        <p class="form-hint" id="compra-unit-hint" style="margin:-4px 0 12px;">Costo unitario calculado: $0.00</p>
+        <div class="form-switch">
+          <span class="switch-label">¿El costo unitario ya incluye IVA?</span>
+          <label class="switch" aria-label="El costo unitario ya incluye IVA">
+            <input type="checkbox" id="compra-iva-incluido" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" onclick="closeModal('modal-compra')">Cancelar</button>
+        <button type="submit" class="btn-primary">Agregar artículo</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="modal-actividad" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 class="modal-title">Nueva actividad</h2>
+      <button class="modal-close" type="button" onclick="closeModal('modal-actividad')" aria-label="Cerrar">✕</button>
+    </div>
+    <form id="form-actividad" onsubmit="saveActividadHandler(event)">
+      <div class="modal-body">
+        <div class="form-group" id="act-dia-group" hidden><label class="form-label" for="act-dia">Día</label><select id="act-dia" class="form-select"></select><p class="form-hint">«Todos los días» repite la actividad en cada día del evento.</p></div>
+        <div class="form-row">
+        <div class="form-group"><label class="form-label" for="act-inicio">Hora de inicio</label><input type="time" id="act-inicio" class="form-input" ></div>
+        <div class="form-group"><label class="form-label" for="act-fin">Hora de fin</label><input type="time" id="act-fin" class="form-input" ></div>
+        </div>
+        <div class="form-group"><label class="form-label" for="act-actividad">Actividad *</label><input type="text" id="act-actividad" class="form-input" required placeholder="Ej. Apertura de puertas"></div>
+        <div class="form-row">
+        <div class="form-group"><label class="form-label" for="act-lugar">Lugar</label><input type="text" id="act-lugar" class="form-input" placeholder="Ej. Auditorio"></div>
+        <div class="form-group"><label class="form-label" for="act-rol">Rol / área encargada</label><select id="act-rol" class="form-select" onchange="refreshModalPersona('act')"></select></div>
+        </div>
+        <div class="form-group"><label class="form-label" for="act-responsable">Responsable</label><select id="act-responsable" class="form-select" ></select></div>
+        <div class="form-group"><label class="form-label" for="act-notas">Notas / descripción</label><textarea id="act-notas" class="form-textarea" placeholder="Detalles de la actividad"></textarea></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" onclick="closeModal('modal-actividad')">Cancelar</button>
+        <button type="submit" class="btn-primary">Agregar actividad</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="modal-gasto" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 class="modal-title">Nuevo gasto</h2>
+      <button class="modal-close" type="button" onclick="closeModal('modal-gasto')" aria-label="Cerrar">✕</button>
+    </div>
+    <form id="form-gasto" onsubmit="saveGastoHandler(event)">
+      <div class="modal-body">
+        <div class="form-group"><label class="form-label" for="gasto-nombre">Concepto *</label><input type="text" id="gasto-nombre" class="form-input" required placeholder="Ej. Renta del lugar"></div>
+        <div class="form-group"><label class="form-label" for="gasto-comentario">Comentario</label><input type="text" id="gasto-comentario" class="form-input" placeholder="Opcional"></div>
+        <div class="form-row">
+        <div class="form-group"><label class="form-label" for="gasto-total">Costo total</label><input type="number" id="gasto-total" class="form-input" min="0" step="0.01" value="0" oninput="updateGastoUnitHint()"></div>
+        <div class="form-group"><label class="form-label" for="gasto-qty">Cantidad</label><input type="number" id="gasto-qty" class="form-input" min="1" step="1" value="1" oninput="updateGastoUnitHint()"></div>
+        </div>
+        <p class="form-hint" id="gasto-unit-hint" style="margin:-4px 0 12px;">Costo unitario: $0.00</p>
+        <div class="form-group" id="gasto-iva-group" style="margin-bottom:0;">
+          <div class="form-switch">
+            <span class="switch-label">Este costo ya incluye IVA</span>
+            <label class="switch"><input type="checkbox" id="gasto-iva-incluido"><span class="slider"></span></label>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" onclick="closeModal('modal-gasto')">Cancelar</button>
+        <button type="submit" class="btn-primary">Agregar gasto</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: traer un expositor desde Expositores guardados -->
+<div id="modal-guardados" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 class="modal-title">Traer de expositores guardados</h2>
+      <button class="modal-close" onclick="closeModal('modal-guardados')" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="guardados-picker" style="max-height:420px;overflow-y:auto;"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('modal-guardados')">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Aviso de privacidad (Sprint 6) -->
+<div id="modal-privacidad" class="modal-overlay">
+  <div class="modal-box modal-box-wide">
+    <div class="modal-header">
+      <h2 class="modal-title">🔒 Aviso de privacidad</h2>
+      <button type="button" class="modal-close" aria-label="Cerrar" onclick="closeModal('modal-privacidad')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p><strong>Qué datos maneja BAZARIX.</strong> Nombres, teléfonos, correos, notas, pagos y montos de expositores, staff e invitados, además de tareas, compras y cajas del evento.</p>
+      <p><strong>Dónde se guardan.</strong> En <em>modo Local</em>, solo en este navegador. En <em>modo Equipo</em>, también en la <strong>hoja de Google del grupo</strong> (la cuenta de quien administra la hoja). No hay un servidor de BAZARIX: nadie más recibe estos datos.</p>
+      <p><strong>Quién los puede ver.</strong> El dueño de la hoja, los administradores y los miembros de cada bazar (cada bazar está aislado de los demás). Un miembro con rol <strong>Vista</strong> ve el bazar (nombres, pagos, montos, notas) pero <strong>no recibe los teléfonos ni correos</strong> de expositores y staff: el servidor no se los envía. Los ven el dueño, los administradores y los roles con permiso. <strong>Quien tenga acceso de edición a la hoja de Google sí puede verlo todo.</strong></p>
+      <p><strong>Fotos.</strong> Las fotos y logos <em>no</em> se suben: se quedan en el dispositivo de quien las puso.</p>
+      <p><strong>Tu responsabilidad.</strong> Si registras datos de otras personas (expositores, staff, invitados), quien organiza el evento debe informarles para qué se usan y atender sus solicitudes de corrección o borrado. Da acceso solo a quien lo necesite y revoca códigos y cuentas cuando ya no hagan falta.</p>
+      <p class="form-hint">Este texto es una guía general, no asesoría legal. Adáptalo a tu grupo (hay una plantilla en docs/PRIVACIDAD.md).</p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn-primary" onclick="acceptPrivacidad()">Entendido</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-app-dialog" class="modal-overlay" role="presentation" aria-hidden="true">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="app-dialog-title" aria-describedby="app-dialog-message">
+    <div class="modal-header">
+      <h2 class="modal-title" id="app-dialog-title">BAZARIX</h2>
+      <button class="modal-close" type="button" onclick="cancelAppDialog()" aria-label="Cerrar">✕</button>
+    </div>
+    <form id="app-dialog-form" onsubmit="submitAppDialog(event)">
+      <div class="modal-body">
+        <p id="app-dialog-message" style="white-space:pre-line;margin:0 0 12px;"></p>
+        <div id="app-dialog-input-group" class="form-group" style="display:none;margin-bottom:0;">
+          <label id="app-dialog-input-label" class="form-label" for="app-dialog-input">Nombre</label>
+          <input id="app-dialog-input" class="form-input" type="text" autocomplete="off">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="app-dialog-cancel" class="btn-secondary" type="button" onclick="cancelAppDialog()">Cancelar</button>
+        <button id="app-dialog-confirm" class="btn-primary" type="submit">Aceptar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Mapeo del evento (vista de presentación del plano) -->
+<div id="presentation-overlay" style="display:none;position:fixed;inset:0;z-index:9999;
+    background:#0f172a;flex-direction:column;align-items:center;justify-content:center;">
+  <div style="display:flex;justify-content:space-between;align-items:center;width:100%;
+      padding:12px 24px;background:rgba(255,255,255,0.05);">
+    <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+      <strong style="color:#fff;font-size:14px;">🗺️ Mapeo del evento</strong>
+      <span style="color:#94a3b8;font-size:14px;font-weight:700;" id="presentation-bazar-name">BAZARIX</span>
+    </div>
+    <select id="presentation-floor-select" onchange="changePresentationFloor(this.value)" aria-label="Cambiar piso del mapeo"
+            style="background:#1e293b;color:#fff;border:1px solid #475569;padding:8px 12px;border-radius:8px;"></select>
+    <button onclick="exitPresentationMode()"
+            style="background:rgba(255,255,255,0.1);color:#fff;border:none;padding:8px 16px;
+                   border-radius:8px;cursor:pointer;font-weight:700;">✕ Salir</button>
+  </div>
+  <canvas id="presentation-canvas" style="max-width:100%;max-height:calc(100vh - 80px);"></canvas>
+</div>
+
+<div class="emoji-picker keep-emoji" id="emoji-picker" role="dialog" aria-label="Selector de emojis" hidden>
+  <div class="emoji-picker-heading">
+    <strong>Elegir emoji</strong>
+    <button class="emoji-picker-close" id="emoji-picker-close" type="button" aria-label="Cerrar">✕</button>
+  </div>
+  <div class="emoji-picker-shortcuts">
+    <p><strong>Atajos del teclado:</strong></p>
+    <p>Windows: <kbd>Win</kbd> + <kbd>.</kbd></p>
+    <p>Mac: <kbd>Control</kbd> + <kbd>Command</kbd> + <kbd>Espacio</kbd></p>
+    <p>Linux: el atajo depende de la distribución y la aplicación.</p>
+  </div>
+  <div class="emoji-picker-grid" id="emoji-picker-grid" aria-label="Emojis disponibles"></div>
+  <p class="emoji-picker-hint" id="emoji-picker-hint" aria-live="polite">Selecciona un emoji para agregarlo al campo.</p>
+</div>

@@ -23,6 +23,7 @@ html[data-densidad="compacta"] .payments-table td, html[data-densidad="compacta"
 .cfg-tab:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px; }
 .cfg-card { margin-bottom: var(--space-5); }
 .cfg-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-5); align-items: start; }
+.cfg-two > *, .cfg-presets > *, .cfg-tono { min-width: 0; }
 @media (max-width: 900px) { .cfg-two { grid-template-columns: minmax(0, 1fr); } }
 
 .cfg-presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); gap: var(--space-3); }
@@ -46,6 +47,11 @@ html[data-densidad="compacta"] .payments-table td, html[data-densidad="compacta"
 .cfg-tono { min-height: 4.2rem; padding: var(--space-2); display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: .2rem; font-size: var(--fs-xs); font-weight: 700; line-height: 1.2;
   border: 1px solid var(--color-border); border-radius: var(--radius-md); }
 .cfg-tono-code { font-size: .65rem; font-weight: 600; line-height: 1; opacity: .85; }
+@media (max-width: 600px) {
+  .cfg-presets { grid-template-columns: minmax(0, 1fr); }
+  .cfg-tonos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 360px) { .cfg-tonos { grid-template-columns: minmax(0, 1fr); } }
 .cfg-storage-usage { display: grid; gap: var(--space-2); margin-top: var(--space-4); }
 .cfg-storage-usage-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-3); font-size: var(--fs-sm); }
 .cfg-storage-usage-heading span { color: var(--color-accent); font-variant-numeric: tabular-nums; font-weight: 800; }

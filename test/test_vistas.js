@@ -2,6 +2,7 @@
 const vm = require("node:vm");
 const fs = require("node:fs");
 const assert = require("node:assert/strict");
+const { readAppHtml } = require("./html");
 const read = (p) => fs.readFileSync(p, "utf8");
 const t = (n) => console.log(`  ✓ ${n}`);
 
@@ -9,7 +10,9 @@ const ls = {}, els = {}, opened = [], closed = [];
 const mkEl = (id) => { const cls = new Set(); return (els[id] = { id, innerHTML: "", textContent: "", value: "", hidden: false, style: {},
   classList: { toggle: (c, on) => (on ? cls.add(c) : cls.delete(c)), contains: (c) => cls.has(c), add: (c) => cls.add(c), remove: (c) => cls.delete(c) } }); };
 const ctx = vm.createContext({
-  console, Date, Math, JSON, setTimeout, clearTimeout, Promise, navigator: { onLine: true }, window: { addEventListener() {} },
+  console, Date, Math, JSON, setTimeout, clearTimeout, Promise, navigator: { onLine: true }, window: {
+    addEventListener() {}, bazarixWhenDomReady(callback) { callback(); }, bazarixWhenPageLoaded(callback) { callback(); }
+  },
   localStorage: { getItem: (k) => (k in ls ? ls[k] : null), setItem: (k, v) => { ls[k] = String(v); }, removeItem: (k) => { delete ls[k]; } },
   document: { hidden: false, addEventListener() {}, getElementById: (id) => els[id] || mkEl(id), querySelectorAll: () => [], body: { classList: { contains: () => false } } },
   showToast() {}, appConfirm: async () => true,
@@ -85,7 +88,7 @@ setTimeout(() => {
   t("«Ver más»: tarjeta completa, se mantiene al día y se cierra si el expositor desaparece");
 
   // Cableado
-  const html = read("index.html");
+  const html = readAppHtml();
   assert.ok(html.indexOf('id="modal-expositor-detalle"') < html.indexOf('id="modal-expositor"'), "«Ver más» va antes del editor para que éste se abra encima");
   for (const v of ["cards", "compact", "list", "table"]) assert.ok(html.includes(`data-view="${v}"`), `botón de vista ${v}`);
   assert.ok(html.includes('href="css/vistas.css"') && !html.includes("botones.css"), "vistas.css cargado; botones.css ya no");

@@ -4,7 +4,16 @@
  * Dependencias: state.js, utils.js, todos los módulos de render
  */
 
-function switchTab(tabId) {
+function tabFromHistory() {
+  const stateTab = window.history.state?.bazarixTab;
+  const hashTab = window.location.hash.match(/^#tab=([a-z0-9-]+)$/)?.[1];
+  const tabId = hashTab || stateTab;
+  return typeof tabId === "string" && document.getElementById(`sec-${tabId}`) ? tabId : null;
+}
+
+function switchTab(tabId, options = {}) {
+  const previousTab = document.body.dataset.tab;
+
   if (typeof teamFlushStale === "function") teamFlushStale();   // modo Equipo: ponerse al día con cambios ajenos
 
   if (tabId !== "mapa" && typeof window.clearMultiTableSelection === "function") {
@@ -20,6 +29,15 @@ function switchTab(tabId) {
 
   const section = document.getElementById(`sec-${tabId}`);
   if (section) section.classList.add("active");
+
+  if (options.replaceHistory) {
+    const url = window.location.hash.startsWith("#tab=")
+      ? `#tab=${encodeURIComponent(tabId)}`
+      : window.location.href;
+    window.history.replaceState({ ...window.history.state, bazarixTab: tabId }, "", url);
+  } else if (!options.fromHistory && section && previousTab !== tabId) {
+    window.history.pushState({ ...window.history.state, bazarixTab: tabId }, "", `#tab=${encodeURIComponent(tabId)}`);
+  }
 
   const navBtn = document.querySelector(`.nav-item[onclick="switchTab('${tabId}')"]`);
   if (navBtn) navBtn.classList.add("active");
@@ -71,6 +89,11 @@ function switchTab(tabId) {
   if (tabId === "admin")        renderAdmin();
   if (tabId === "config")       renderConfig();
   syncTopNav();
+}
+
+function restoreTabFromHistory() {
+  const tabId = tabFromHistory();
+  if (tabId) switchTab(tabId, { fromHistory: true });
 }
 
 const NOTE_PREVIEW_MAX_LENGTH = 10;
@@ -245,17 +268,6 @@ function toggleSocialFabMenu() {
 // ==========================================
 // 5. MODO OSCURO Y MENÚ DE RESPALDO
 // ==========================================
-// Tema de la interfaz: modo claro/oscuro + 8 colores de acento. Se recuerda en este navegador y se
-// aplica al abrir (el <head> de index.html restaura el color antes de pintar).
-const THEME_COLORS = [
-  { hex: "#0d9488", nombre: "Verde azulado" }, { hex: "#3b82f6", nombre: "Azul" },
-  { hex: "#6366f1", nombre: "Índigo" },        { hex: "#8b5cf6", nombre: "Violeta" },
-  { hex: "#ec4899", nombre: "Rosa" },          { hex: "#ef4444", nombre: "Rojo" },
-  { hex: "#ea580c", nombre: "Naranja" },       { hex: "#16a34a", nombre: "Verde" }
-];
-const THEME_ACCENT_KEY = "BAZARIX_THEME_ACCENT";
-const THEME_MODE_KEY = "BAZARIX_THEME_MODE";
-
 /** Color de acento vigente (lo usan el plano y las gráficas, que dibujan en canvas). */
 function getAccentColor() {
   return getComputedStyle(document.body).getPropertyValue("--color-accent").trim() || "#0d9488";   // el body: ahí cambia el acento al pasar a modo oscuro
@@ -264,86 +276,6 @@ function getAccentColor() {
 function _refreshThemeDependents() {
   if (typeof bazaarCanvas !== "undefined" && bazaarCanvas.ctx) bazaarCanvas.render();
   if (document.getElementById("sec-estadisticas")?.classList.contains("active") && typeof updateCharts === "function") updateCharts();
-}
-
-function setThemeColor(hex) {
-  const color = THEME_COLORS.find((item) => item.hex.toLowerCase() === String(hex).toLowerCase());
-  if (!color) return;
-  if (typeof TEMA !== "undefined") TEMA.cambiar({ principal: color.hex });   // tema.js calcula el resto y lo guarda
-  _refreshThemeDependents();
-  renderSettingsMenu();
-}
-
-function setThemeMode(mode) {
-  if (typeof TEMA !== "undefined") TEMA.setModo(mode);
-  else document.body.classList.toggle("dark", mode !== "light");
-  _refreshThemeDependents();
-  renderSettingsMenu();
-}
-
-function toggleDarkMode() {
-  setThemeMode(document.body.classList.contains("dark") ? "light" : "dark");
-}
-
-function toggleSettingsMenu() {
-  const menu = document.getElementById("settings-menu");
-  if (!menu) return;
-  const open = menu.classList.toggle("open");
-  document.getElementById("btn-settings")?.setAttribute("aria-expanded", String(open));
-  if (open) {
-    document.getElementById("backup-menu")?.classList.remove("open");
-    renderSettingsMenu();
-  }
-}
-
-function renderSettingsMenu() {
-  const menu = document.getElementById("settings-menu");
-  if (!menu) return;
-  const dark = document.body.classList.contains("dark");
-  const accent = (typeof TEMA !== "undefined" ? TEMA.actual.principal : getAccentColor()).toLowerCase();
-  const bz = getActiveBazaar();
-  const swatches = (selected, handler) => THEME_COLORS.map((c) =>
-    `<button type="button" class="color-swatch ${selected === c.hex ? "is-selected" : ""}" style="background:${c.hex}"
-      onclick="${handler}('${c.hex}')" aria-label="${c.nombre}" aria-pressed="${selected === c.hex}" title="${c.nombre}"></button>`).join("");
-  menu.innerHTML = `
-    <div class="settings-title">⚙️ Personalizar</div>
-    <div class="settings-section">
-      <div class="settings-label">Modo</div>
-      <div class="segmented settings-mode" role="group" aria-label="Modo claro u oscuro">
-        <button type="button" class="${dark ? "" : "active"}" aria-pressed="${!dark}" onclick="setThemeMode('light')">☀️ Claro</button>
-        <button type="button" class="${dark ? "active" : ""}" aria-pressed="${dark}" onclick="setThemeMode('dark')">🌙 Oscuro</button>
-      </div>
-      <div class="settings-label">Color de la interfaz</div>
-      <div class="color-palette">${swatches(accent, "setThemeColor")}</div>
-      <div class="settings-actions"><button type="button" class="btn-secondary btn-sm" onclick="switchTab('config');toggleSettingsMenu()">🎨 Paletas y más…</button></div>
-    </div>
-    <div class="settings-section">
-      <div class="settings-label">Almacenamiento</div>
-      <div class="segmented settings-mode" role="group" aria-label="Modo de almacenamiento">
-        <button type="button" class="${StorageAdapter.mode() === "local" ? "active" : ""}" aria-pressed="${StorageAdapter.mode() === "local"}" onclick="setStorageMode('local')">💻 Local</button>
-        <button type="button" class="${StorageAdapter.mode() === "team" ? "active" : ""}" aria-pressed="${StorageAdapter.mode() === "team"}" onclick="setStorageMode('team')">👥 Equipo</button>
-      </div>
-      <p class="form-hint">${StorageAdapter.mode() === "team"
-        ? (teamConfig()?.type === "demo" ? "Equipo (demo): sincronización simulada en este navegador." : "Equipo: tus cambios se sincronizan con la hoja de Google de tu grupo.")
-        : "Local: tus datos viven solo en este navegador."}</p>
-      ${StorageAdapter.mode() === "team" ? `
-      <div class="settings-actions">
-        <button type="button" class="btn-secondary btn-sm" onclick="syncNowTeam()">🔄 Sincronizar ahora</button>
-        <button type="button" class="btn-secondary btn-sm" onclick="openTeamConfig()">⚙️ Conexión…</button>
-        <button type="button" class="btn-secondary btn-sm" onclick="openEquipo()">👥 Miembros y roles…</button>
-      </div>
-      <p class="form-hint">Tu rol${bz ? ` en este bazar` : ""}: <strong>${escapeHTML(teamRoleFor(bz?.id)?.rolNombre || (teamIsOwner() ? "Dueño de la hoja" : "—"))}</strong></p>` : ""}
-    </div>
-    ${bz ? `
-    <div class="settings-section">
-      <div class="settings-label">Bazar activo · ${escapeHTML(bz.name)}</div>
-      <div class="color-palette">${swatches(String(bz.color || "").toLowerCase(), "setActiveBazaarColor")}</div>
-      <div class="settings-actions">
-        <button type="button" class="btn-secondary btn-sm" onclick="setActiveBazaarColor('')">Sin color</button>
-        <button type="button" class="btn-secondary btn-sm" onclick="openBazaarColorModal('${bz.id}');toggleSettingsMenu()">Más colores…</button>
-      </div>
-      <p class="form-hint">Es la barra que marca a este bazar como activo en Mis Bazares e Inicio.</p>
-    </div>` : ""}`;
 }
 
 function toggleBackupMenu() {

@@ -563,7 +563,6 @@ function openTeamConfig() {
   note.hidden = !(cfg && cfg.token);
   note.textContent = cfg && cfg.token ? `Ya estás conectado${cfg.nombre ? ` como ${cfg.nombre}` : ""}. Escribe otro código solo si quieres unirte a otro bazar.` : "";
   updateTeamConfigFields();
-  document.getElementById("settings-menu")?.classList.remove("open");
   openModal("modal-team");
 }
 
@@ -697,8 +696,8 @@ if (typeof window !== "undefined" && typeof document !== "undefined") {
   window.addEventListener("beforeunload", (e) => {
     if (StorageAdapter.mode() === "team" && Sync.hasPending()) { e.preventDefault(); e.returnValue = ""; }
   });
-  document.addEventListener("DOMContentLoaded", bindSaveIndicator);
-  window.addEventListener("load", () => { if (StorageAdapter.mode() === "team") TeamAdapter.start(); });
+  window.bazarixWhenDomReady(bindSaveIndicator);
+  window.bazarixWhenPageLoaded(() => { if (StorageAdapter.mode() === "team") TeamAdapter.start(); });
 }
 
 if (typeof module !== "undefined") module.exports = { Sync, LocalAdapter, TeamAdapter, DemoTransport, StorageAdapter, teamBeforeCreateBazaar };
